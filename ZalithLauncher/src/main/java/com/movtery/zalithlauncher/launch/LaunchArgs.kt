@@ -32,8 +32,15 @@ class LaunchArgs(
 
         argsList.addAll(getJavaArgs())
         argsList.addAll(getMinecraftJVMArgs())
+        val lwjglClassPath = if (Lwjgl341.isRequired(versionInfo)) {
+            val classPath = Lwjgl341.prepare()
+            val natives = Lwjgl341.nativesDir.absolutePath
+            argsList.add("-Dorg.lwjgl.librarypath=$natives")
+            argsList.add("-Dorg.lwjgl.freetype.libname=$natives/libfreetype.so")
+            classPath
+        } else Tools.getLWJGL3ClassPath()
         argsList.add("-cp")
-        argsList.add("${Tools.getLWJGL3ClassPath()}:$launchClassPath")
+        argsList.add("$lwjglClassPath:$launchClassPath")
 
         if (runtime.javaVersion > 8) {
             argsList.add("--add-exports")
