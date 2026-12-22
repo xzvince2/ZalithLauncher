@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.launch
 
+import android.system.Os
 import com.movtery.zalithlauncher.context.ContextExecutor
 import com.movtery.zalithlauncher.utils.path.PathManager
 import net.kdt.pojavlaunch.Architecture
@@ -17,6 +18,7 @@ object Lwjgl341 {
 
     /** Unpacks the component and returns its classpath */
     fun prepare(): String {
+        Os.setenv("ZL_SDL", "1", true)
         val abi = when (Architecture.getDeviceArchitecture()) {
             Architecture.ARCH_ARM -> "armeabi-v7a"
             Architecture.ARCH_ARM64 -> "arm64-v8a"
