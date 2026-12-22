@@ -95,9 +95,16 @@ class LaunchArgs(
                 if (startsWith("-DignoreList=")) return "$this,$versionFileName.jar"
                 return this
             }
+            // DIR_NATIVE_LIB is read-only, but 26.1+ creates subdirectories under natives_directory
+            val nativesCache = File(PathManager.DIR_CACHE, "natives/${minecraftVersion.getVersionName()}")
+            fun String.fixNativesPath(): String {
+                if (startsWith("-Djava.library.path="))
+                    return "-Djava.library.path=${nativesCache.absolutePath}:${PathManager.DIR_NATIVE_LIB}"
+                return replace("\${natives_directory}/", "${nativesCache.absolutePath}/")
+            }
             it.jvm?.forEach { arg ->
                 if (arg is String) {
-                    minecraftArgs.add(arg.addIgnoreListIfHas())
+                    minecraftArgs.add(arg.fixNativesPath().addIgnoreListIfHas())
                 }
             }
         }
