@@ -187,7 +187,9 @@ public class MinecraftDownloader {
         NativesExtractor nativesExtractor = new NativesExtractor(targetDirectory);
         int extractedCount = 0;
         for(File source : mDeclaredNatives) {
-            nativesExtractor.extractFromAar(source);
+            // The download is allowed to fail, so the file may be missing
+            if(source.isFile()) nativesExtractor.extractFromAar(source);
+            else Logging.e("MinecraftDownloader", "Missing native library: " + source.getName());
             extractedCount++;
             ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, extractedCount * 100 / totalCount,
                     R.string.newdl_extracting_native_libraries, extractedCount, totalCount);
@@ -306,7 +308,8 @@ public class MinecraftDownloader {
     private void scheduleNativeLibraryDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
         String libArtifactPath = Tools.artifactToPath(dependentLibrary);
         if (libArtifactPath == null) return;
-        String path = FileUtils.removeExtension(libArtifactPath) + ".aar";
+        // Mojang's custom builds (e.g. 5.19.1-mojang) are not on Maven Central, use the upstream AAR
+        String path = FileUtils.removeExtension(libArtifactPath).replace("-mojang", "") + ".aar";
         String downloadUrl = baseRepository + path;
         File targetPath = new File(ProfilePathHome.getLibrariesHome(), path);
         mDeclaredNatives.add(targetPath);
