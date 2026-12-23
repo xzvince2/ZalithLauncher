@@ -1,0 +1,101 @@
+package com.movtery.zalithlauncher.feature.mod
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.LruCache
+import android.widget.ImageView
+import android.widget.TextView
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.task.TaskExecutors
+import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.zip.ZipFile
+
+/** Reads a mod's own name and icon from its jar, for the file list */
+object ModFileInfo {
+    private class Info(val name: String?, val icon: Bitmap?)
+
+    private val cache = LruCache<String, Info>(200)
+    private val executor = Executors.newFixedThreadPool(2)
+
+    /** Shows the mod's name and icon in the row once read, with the file name below */
+    @JvmStatic
+    fun bind(file: File?, name: TextView, detail: TextView, detailLayout: android.view.View, image: ImageView) {
+        // Rows are recycled: the tag says which file the row shows now
+        val key = file?.takeIf { isMod(it) }?.let { "${it.absolutePath}:${it.lastModified()}" }
+        name.setTag(R.id.name, key)
+        if (file == null || key == null) return
+
+        fun show(info: Info) {
+            if (name.getTag(R.id.name) != key) return
+            info.icon?.let { image.setImageBitmap(it) }
+            info.name?.let {
+                name.text = it
+                detail.text = file.name
+                detail.visibility = android.view.View.VISIBLE
+                detailLayout.visibility = android.view.View.VISIBLE
+            }
+        }
+
+        cache.get(key)?.let { show(it); return }
+        executor.execute {
+            val info = runCatching { read(file) }.getOrDefault(Info(null, null))
+            cache.put(key, info)
+            TaskExecutors.runInUIThread { show(info) }
+        }
+    }
+
+    private fun isMod(file: File) =
+        file.isFile && (file.name.endsWith(ModUtils.JAR_FILE_SUFFIX) || file.name.endsWith(ModUtils.DISABLE_JAR_FILE_SUFFIX))
+
+    private fun read(file: File): Info = ZipFile(file).use { jar ->
+        fun text(path: String) = jar.getEntry(path)?.let { jar.getInputStream(it).bufferedReader().use { r -> r.readText() } }
+
+        var name: String? = null
+        var icon: String? = null
+        val fabric = text("fabric.mod.json")
+        val quilt = text("quilt.mod.json")
+        val toml = text("META-INF/neoforge.mods.toml") ?: text("META-INF/mods.toml")
+        val legacy = text("mcmod.info")
+        when {
+            fabric != null -> JSONObject(fabric).let {
+                name = it.optString("name")
+                icon = iconPath(it.opt("icon"))
+            }
+            quilt != null -> JSONObject(quilt).optJSONObject("quilt_loader")?.optJSONObject("metadata")?.let {
+                name = it.optString("name")
+                icon = iconPath(it.opt("icon"))
+            }
+            toml != null -> {
+                name = tomlValue(toml, "displayName")
+                icon = tomlValue(toml, "logoFile")
+            }
+            legacy != null -> {
+                name = jsonString(legacy, "name")
+                icon = jsonString(legacy, "logoFile")
+            }
+        }
+        val bitmap = icon?.takeIf { it.isNotBlank() }
+            ?.let { jar.getEntry(it.removePrefix("/")) }
+            // Skip absurdly large images rather than decoding them
+            ?.takeIf { it.size in 1..2_000_000 }
+            ?.let { jar.getInputStream(it).use { stream -> BitmapFactory.decodeStream(stream) } }
+        Info(name?.takeIf { it.isNotBlank() }, bitmap)
+    }
+
+    /** "icon" is a path, or an object of sizes to paths */
+    private fun iconPath(value: Any?): String? = when (value) {
+        is String -> value
+        is JSONObject -> value.keys().asSequence().maxByOrNull { it.toIntOrNull() ?: 0 }?.let { value.optString(it) }
+        else -> null
+    }
+
+    private fun tomlValue(toml: String, key: String) =
+        Regex("(?m)^\\s*$key\\s*=\\s*[\"']([^\"']*)[\"']").find(toml)?.groupValues?.get(1)
+            // displayName can itself contain quotes, so prefer the double-quoted form
+            .let { Regex("(?m)^\\s*$key\\s*=\\s*\"([^\"]*)\"").find(toml)?.groupValues?.get(1) ?: it }
+
+    private fun jsonString(json: String, key: String) =
+        Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.get(1)
+}

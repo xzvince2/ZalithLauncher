@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.DrawableImageViewTarget;
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.databinding.ItemFileListViewBinding;
+import com.movtery.zalithlauncher.feature.mod.ModFileInfo;
 import com.movtery.zalithlauncher.utils.file.FileTools;
 import com.movtery.zalithlauncher.utils.image.ImageUtils;
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils;
@@ -208,6 +209,7 @@ public class FileRecyclerAdapter extends RecyclerView.Adapter<FileRecyclerAdapte
             } else {
                 binding.image.setImageDrawable(fileItemBean.image);
             }
+            ModFileInfo.bind(file, binding.name, binding.time, binding.infoLayout, binding.image);
         }
     }
 }
