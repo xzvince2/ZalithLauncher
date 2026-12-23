@@ -19,6 +19,8 @@
 #define BL_OP 0b10010100000000000000000000000000
 #define BL_IM 0b00000011111111111111111111111111
 #define SEARCH_PATH "/system/lib64"
+// Some system loaders need vendor libraries, such as MediaTek's libgpud_sys.so
+#define EXTRA_PATHS "/system_ext/lib64:/vendor/lib64:/vendor/lib64/hw:/product/lib64:/odm/lib64"
 #define ELF_EHDR Elf64_Ehdr
 #define ELF_SHDR Elf64_Shdr
 #define ELF_HALF Elf64_Half
@@ -75,11 +77,11 @@ bool linker_ns_load(const char* lib_search_path) {
         return false;
     }
 
-    char full_path[strlen(SEARCH_PATH) + strlen(lib_search_path) + 2];
-    snprintf(full_path, sizeof(full_path), "%s:%s", SEARCH_PATH, lib_search_path);
+    char full_path[strlen(SEARCH_PATH) + strlen(EXTRA_PATHS) + strlen(lib_search_path) + 3];
+    snprintf(full_path, sizeof(full_path), "%s:%s:%s", SEARCH_PATH, EXTRA_PATHS, lib_search_path);
 
     driver_namespace = create_namespace_local("driver_namespace", full_path, full_path, 3, 
-                                              "/system/:/data/:/vendor/:/apex/", NULL);
+                                              "/system/:/system_ext/:/product/:/odm/:/data/:/vendor/:/apex/", NULL);
 
     android_link_namespaces(driver_namespace, NULL, "ld-android.so");
     android_link_namespaces(driver_namespace, NULL, "libnativeloader.so");
