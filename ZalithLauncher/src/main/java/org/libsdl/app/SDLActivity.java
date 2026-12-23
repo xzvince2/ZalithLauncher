@@ -1343,7 +1343,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         }
 
         Log.v(TAG, "setOrientation() requestedOrientation=" + req + " width=" + w +" height="+ h +" resizable=" + resizable + " hint=" + hint);
-        mSingleton.setRequestedOrientation(req);
+        // The launcher's manifest already locks landscape: don't let SDL rotate the game
+        // mSingleton.setRequestedOrientation(req);
     }
 
     /**
