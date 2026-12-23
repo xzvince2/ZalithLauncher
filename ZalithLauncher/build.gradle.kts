@@ -57,8 +57,8 @@ android {
             val pwd = System.getenv("MOVTERY_KEYSTORE_PASSWORD")
             storeFile = file("movtery-key.jks")
             storePassword = pwd
-            keyAlias = System.getenv("KEYSTORE_ALIAS") ?: "mtp"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: pwd
+            keyAlias = System.getenv("KEYSTORE_ALIAS")?.takeIf { it.isNotEmpty() } ?: "mtp"
+            keyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotEmpty() } ?: pwd
         }
         create("customDebug") {
             storeFile = file("debug.keystore")
