@@ -36,6 +36,7 @@ class LaunchArgs(
             val classPath = Lwjgl341.prepare()
             val natives = Lwjgl341.nativesDir.absolutePath
             argsList.add("-Dorg.lwjgl.librarypath=$natives")
+            argsList.add("-Dorg.lwjgl.spvc.libname=spirv-cross-c-shared")
             argsList.add("-Dorg.lwjgl.freetype.libname=$natives/libfreetype.so")
             classPath
         } else Tools.getLWJGL3ClassPath()
