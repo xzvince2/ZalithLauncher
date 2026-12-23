@@ -3,7 +3,6 @@ package com.movtery.zalithlauncher.feature.record
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Rect
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
@@ -159,7 +158,7 @@ object ScreenRecorder {
             busy = true
             try {
                 when (source) {
-                    is SurfaceView -> PixelCopy.request(source, null as Rect?, bitmap, { result ->
+                    is SurfaceView -> PixelCopy.request(source, bitmap, { result ->
                         if (result == PixelCopy.SUCCESS) encode()
                         busy = false
                     }, capture)
