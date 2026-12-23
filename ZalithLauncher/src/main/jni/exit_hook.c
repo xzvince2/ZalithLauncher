@@ -9,7 +9,33 @@
 #include <dlfcn.h>
 #include <android/log.h>
 #include <stdlib.h>
+#include <string.h>
 #include "stdio_is.h"
+#include "environ/environ.h"
+
+// libSDL3's JNI_OnLoad must only run for Android's VM, not for the game's Java VM
+typedef void *(*dlsym_func)(void *handle, const char *symbol);
+typedef jint (*on_load_func)(JavaVM *vm, void *reserved);
+static on_load_func sdl_on_load;
+
+static jint isolated_sdl_on_load(JavaVM *vm, void *reserved) {
+    if (sdl_on_load != NULL && pojav_environ->dalvikJavaVMPtr == vm) return sdl_on_load(vm, reserved);
+    return JNI_VERSION_1_4;
+}
+
+static void *custom_dlsym(void *handle, const char *symbol) {
+    static void *sdl_handle = NULL;
+    void *result = BYTEHOOK_CALL_PREV(custom_dlsym, dlsym_func, handle, symbol);
+    BYTEHOOK_POP_STACK();
+    if (symbol != NULL && strcmp(symbol, "JNI_OnLoad") == 0) {
+        if (sdl_handle == NULL) sdl_handle = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
+        if (sdl_handle != NULL && handle == sdl_handle) {
+            sdl_on_load = (on_load_func) result;
+            return (void *) isolated_sdl_on_load;
+        }
+    }
+    return result;
+}
 
 static _Atomic bool exit_tripped = false;
 
@@ -56,6 +82,7 @@ static bool init_exit_hook() {
     int bhook_status = bytehook_init_p(BYTEHOOK_MODE_AUTOMATIC, false);
     if(bhook_status == BYTEHOOK_STATUS_CODE_OK) {
         bytehook_stub_t stub = bytehook_hook_all_p(NULL, "exit", &custom_exit, NULL, NULL);
+        bytehook_hook_all_p(NULL, "dlsym", &custom_dlsym, NULL, NULL);
         __android_log_print(ANDROID_LOG_INFO, "exit_hook", "Successfully initialized exit hook, stub=%p", stub);
         return true;
     } else {

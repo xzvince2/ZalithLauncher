@@ -30,6 +30,12 @@ public class CallbackBridge {
     public volatile static boolean holdingAlt, holdingCapslock, holdingCtrl,
             holdingNumlock, holdingShift;
 
+    /** Called from native code when the game initializes SDL */
+    @Keep
+    public static boolean notifyLauncher(int type, int[] action) {
+        return com.movtery.zalithlauncher.game.sdl.SdlBridge.enable(windowWidth, windowHeight);
+    }
+
     public static void putMouseEventWithCoords(int button, float x, float y) {
         putMouseEventWithCoords(button, true, x, y);
         sChoreographer.postFrameCallbackDelayed(l -> putMouseEventWithCoords(button, false, x, y), 33);

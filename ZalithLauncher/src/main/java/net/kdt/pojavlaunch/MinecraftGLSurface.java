@@ -388,6 +388,9 @@ public class MinecraftGLSurface extends View implements GrabListener {
         MCOptions.INSTANCE.getMcScale();
 
         JREUtils.setupBridgeWindow(surface);
+        // Used by 26.3+, which renders through SDL
+        com.movtery.zalithlauncher.game.sdl.SdlBridge.prepareSurface(
+                (android.app.Activity) getContext(), surface, (ViewGroup) getParent());
 
         new Thread(() -> {
             try {
