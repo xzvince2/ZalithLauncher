@@ -60,6 +60,12 @@ bool checkAdrenoGraphics() {
     return is_adreno;
 }
 
+static void* driver_failed(const char* step) {
+    const char* error = dlerror();
+    printf("Vulkan driver: failed at %s: %s\n", step, error != NULL ? error : "no linker error");
+    return NULL;
+}
+
 void* loadTurnipVulkan() {
     // An imported driver is used on any GPU. The bundled Turnip only works on Adreno
     const char* custom_library = getenv("DRIVER_LIB");
@@ -77,23 +83,23 @@ void* loadTurnipVulkan() {
     snprintf(search_path, sizeof(search_path), "%s%s%s", native_dir,
              custom_dir != NULL ? ":" : "", custom_dir != NULL ? custom_dir : "");
     if (!linker_ns_load(search_path))
-        return NULL;
+        return driver_failed("creating the linker namespace");
 
     void* linkerhook = linker_ns_dlopen("liblinkerhook.so", RTLD_LOCAL | RTLD_NOW);
     if (!linkerhook)
-        return NULL;
+        return driver_failed("loading liblinkerhook.so");
 
     void* turnip_driver_handle = linker_ns_dlopen(custom_library != NULL ? custom_library : "libvulkan_freedreno.so", RTLD_LOCAL | RTLD_NOW);
     if (!turnip_driver_handle) {
         dlclose(linkerhook);
-        return NULL;
+        return driver_failed("loading the driver library");
     }
 
     void* dl_android = linker_ns_dlopen("libdl_android.so", RTLD_LOCAL | RTLD_LAZY);
     if (!dl_android) {
         dlclose(linkerhook);
         dlclose(turnip_driver_handle);
-        return NULL;
+        return driver_failed("loading libdl_android.so");
     }
 
     void* android_get_exported_namespace = dlsym(dl_android, "android_get_exported_namespace");
@@ -103,7 +109,7 @@ void* loadTurnipVulkan() {
         dlclose(dl_android);
         dlclose(linkerhook);
         dlclose(turnip_driver_handle);
-        return NULL;
+        return driver_failed("finding the hook symbols");
     }
 
     linkerhookPassHandles(turnip_driver_handle, android_dlopen_ext, android_get_exported_namespace);
@@ -113,7 +119,7 @@ void* loadTurnipVulkan() {
         dlclose(dl_android);
         dlclose(linkerhook);
         dlclose(turnip_driver_handle);
-        return NULL;
+        return driver_failed("loading the patched Vulkan loader");
     }
 
     return libvulkan;
