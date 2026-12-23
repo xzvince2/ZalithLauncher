@@ -94,14 +94,44 @@ static void prepare_gles_window(void) {
     }
 }
 
+// Android allows only one SDL window, but the game keeps a hidden one for its GL context
+// and then asks for another: hand out the same window, and destroy it with its last user
+static void (*real_destroy_window)(void *);
+static void *primary_window;
+static int primary_window_refs;
+
+static void *reuse_primary_window(void) {
+    primary_window_refs++;
+    printf("SDL window reused, users: %d\n", primary_window_refs);
+    return primary_window;
+}
+
+static void *remember_window(void *window) {
+    if (window != NULL) {
+        primary_window = window;
+        primary_window_refs = 1;
+    }
+    return window;
+}
+
 static void *proxy_create_window(const char *title, int w, int h, uint64_t flags) {
+    if (primary_window != NULL) return reuse_primary_window();
     prepare_gles_window();
-    return real_create_window(title, w, h, flags);
+    return remember_window(real_create_window(title, w, h, flags));
 }
 
 static void *proxy_create_window_props(uint32_t props) {
+    if (primary_window != NULL) return reuse_primary_window();
     prepare_gles_window();
-    return real_create_window_props(props);
+    return remember_window(real_create_window_props(props));
+}
+
+static void proxy_destroy_window(void *window) {
+    if (window != NULL && window == primary_window) {
+        if (--primary_window_refs > 0) return;
+        primary_window = NULL;
+    }
+    real_destroy_window(window);
 }
 
 static void *custom_dlsym(void *handle, const char *symbol) {
@@ -116,6 +146,10 @@ static void *custom_dlsym(void *handle, const char *symbol) {
         if (strcmp(symbol, "SDL_CreateWindowWithProperties") == 0) {
             real_create_window_props = result;
             return (void *) proxy_create_window_props;
+        }
+        if (strcmp(symbol, "SDL_DestroyWindow") == 0) {
+            real_destroy_window = result;
+            return (void *) proxy_destroy_window;
         }
         if (strcmp(symbol, "SDL_GL_GetAttribute") == 0) {
             real_gl_get_attribute = result;
