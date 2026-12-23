@@ -118,11 +118,20 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         return binding.root
     }
 
+    /** Only MobileGL has its options shown here */
+    private fun updateRendererOptionsVisibility() {
+        val selected = AllSettings.renderer.getValue()
+        val isMobileGL = RendererPluginManager.getRendererList()
+            .filterIsInstance<ApkRendererPlugin>()
+            .any { it.uniqueIdentifier == selected && it.packageName.startsWith("top.mobilegl") && it.options.isNotEmpty() }
+        binding.rendererOptionsLayout.visibility = if (isMobileGL) View.VISIBLE else View.GONE
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireActivity()
 
         val renderers = Renderers.getCompatibleRenderers(context).first
-        ListSettingsWrapper(
+        val rendererWrapper = ListSettingsWrapper(
             context,
             AllSettings.renderer,
             binding.rendererLayout,
@@ -134,15 +143,16 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
 
         binding.rendererDownload.setOnClickListener { ZHTools.openLink(context, UrlManager.URL_FCL_RENDERER_PLUGIN) }
 
+        rendererWrapper.onValueChanged = { updateRendererOptionsVisibility() }
+
         BaseSettingsWrapper(context, binding.rendererOptionsLayout) {
             val selected = AllSettings.renderer.getValue()
             val plugin = RendererPluginManager.getRendererList()
                 .filterIsInstance<ApkRendererPlugin>()
                 .find { it.uniqueIdentifier == selected }
-            if (plugin == null || plugin.options.isEmpty()) {
-                Toast.makeText(context, R.string.setting_renderer_options_none, Toast.LENGTH_SHORT).show()
-            } else RendererOptionsDialog.show(context, plugin)
+            plugin?.let { RendererOptionsDialog(context, it).show() }
         }
+        updateRendererOptionsVisibility()
 
         BaseSettingsWrapper(
             context,

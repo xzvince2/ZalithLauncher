@@ -1,15 +1,13 @@
 package com.movtery.zalithlauncher.ui.dialog
 
 import android.app.Activity
-import android.app.AlertDialog
+import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
-import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.databinding.DialogRendererOptionsBinding
 import com.movtery.zalithlauncher.plugins.renderer.ApkRendererPlugin
 import com.movtery.zalithlauncher.plugins.renderer.RendererOption
 import com.movtery.zalithlauncher.plugins.renderer.RendererOptionStore
@@ -18,14 +16,17 @@ import org.json.JSONObject
 /**
  * Settings a renderer plugin declares for itself
  */
-object RendererOptionsDialog {
-    fun show(activity: Activity, plugin: ApkRendererPlugin) {
+class RendererOptionsDialog(
+    private val activity: Activity,
+    private val plugin: ApkRendererPlugin
+) : FullScreenDialog(activity) {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val binding = DialogRendererOptionsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
         val config = RendererOptionStore.load(plugin.packageName)
-        val padding = (16 * activity.resources.displayMetrics.density).toInt()
-        val layout = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(padding, padding / 2, padding, padding / 2)
-        }
+        val layout = binding.contentView
 
         //Each entry writes its current state into the config when confirmed
         val writers = plugin.options.map { option ->
@@ -68,17 +69,15 @@ object RendererOptionsDialog {
             writer
         }
 
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.setting_renderer_options_title)
-            .setView(ScrollView(activity).apply { addView(layout) })
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                writers.forEach { it() }
-                RendererOptionStore.save(plugin.packageName, config)
-            }
-            .setNeutralButton(R.string.generic_reset) { _, _ ->
-                RendererOptionStore.save(plugin.packageName, JSONObject())
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        binding.closeButton.setOnClickListener { dismiss() }
+        binding.confirmButton.setOnClickListener {
+            writers.forEach { it() }
+            RendererOptionStore.save(plugin.packageName, config)
+            dismiss()
+        }
+        binding.resetButton.setOnClickListener {
+            RendererOptionStore.save(plugin.packageName, JSONObject())
+            dismiss()
+        }
     }
 }

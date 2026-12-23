@@ -33,6 +33,8 @@ class ListSettingsWrapper(
         context.resources.getStringArray(itemValuesId)
     )
 
+    var onValueChanged: (() -> Unit)? = null
+
     init {
         updateListViewValue()
         mainView.setOnClickListener { createAListDialog() }
@@ -47,6 +49,7 @@ class ListSettingsWrapper(
                     val selectedValue = entryValues[which]
                     unit.put(selectedValue).save()
                     updateListViewValue()
+                    onValueChanged?.invoke()
                     checkShowRebootDialog(context)
                 }
                 dialog.dismiss()
