@@ -7,6 +7,9 @@ import android.view.Choreographer;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
+import com.movtery.zalithlauncher.game.sdl.SdlBridge;
+import com.movtery.zalithlauncher.game.sdl.SdlInput;
+
 import net.kdt.pojavlaunch.GrabListener;
 import net.kdt.pojavlaunch.LwjglGlfwKeycode;
 import net.kdt.pojavlaunch.MainActivity;
@@ -50,10 +53,16 @@ public class CallbackBridge {
     public static void sendCursorPos(float x, float y) {
         mouseX = x;
         mouseY = y;
-        nativeSendCursorPos(mouseX, mouseY);
+        if (SdlBridge.getSdlEnabled()) SdlInput.cursor(x, y);
+        else nativeSendCursorPos(mouseX, mouseY);
     }
 
     public static void sendKeycode(int keycode, char keychar, int scancode, int modifiers, boolean isDown) {
+        if (SdlBridge.getSdlEnabled()) {
+            if (keycode != 0) SdlInput.key(keycode, isDown);
+            if (isDown && keychar != '\u0000') SdlInput.text(keychar);
+            return;
+        }
         // TODO CHECK: This may cause input issue, not receive input!
         if(keycode != 0)  nativeSendKey(keycode,scancode,isDown ? 1 : 0, modifiers);
         if(isDown && keychar != '\u0000') {
@@ -63,6 +72,10 @@ public class CallbackBridge {
     }
 
     public static void sendChar(char keychar, int modifiers){
+        if (SdlBridge.getSdlEnabled()) {
+            SdlInput.text(keychar);
+            return;
+        }
         nativeSendCharMods(keychar,modifiers);
         nativeSendChar(keychar);
     }
@@ -90,7 +103,8 @@ public class CallbackBridge {
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
         // if (isGrabbing()) DEBUG_STRING.append("MouseGrabStrace: " + android.util.Log.getStackTraceString(new Throwable()) + "\n");
-        nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
+        if (SdlBridge.getSdlEnabled()) SdlInput.button(button, isDown);
+        else nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
     }
 
     public static void sendMouseKeycode(int keycode) {
@@ -99,7 +113,8 @@ public class CallbackBridge {
     }
     
     public static void sendScroll(double xoffset, double yoffset) {
-        nativeSendScroll(xoffset, yoffset);
+        if (SdlBridge.getSdlEnabled()) SdlInput.scroll(xoffset, yoffset);
+        else nativeSendScroll(xoffset, yoffset);
     }
 
     public static void sendUpdateWindowSize(int w, int h) {
@@ -171,6 +186,12 @@ public class CallbackBridge {
             case LwjglGlfwKeycode.GLFW_KEY_NUM_LOCK:
                 CallbackBridge.holdingNumlock = isDown;
         }
+    }
+
+    /** SDL games grab the mouse through SDL's relative mouse mode */
+    public static void setSdlGrabbing(boolean grabbing) {
+        SdlInput.setRelative(grabbing);
+        onGrabStateChanged(grabbing);
     }
 
     //Called from JRE side
