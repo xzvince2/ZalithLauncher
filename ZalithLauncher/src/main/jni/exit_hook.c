@@ -10,6 +10,7 @@
 #include <android/log.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 #include "stdio_is.h"
 #include "environ/environ.h"
 
@@ -23,10 +24,80 @@ static jint isolated_sdl_on_load(JavaVM *vm, void *reserved) {
     return JNI_VERSION_1_4;
 }
 
+// The game asks SDL for desktop OpenGL, which Android's EGL can't provide: request OpenGL ES instead
+static void *(*real_create_window)(const char *, int, int, uint64_t);
+static void *(*real_create_window_props)(uint32_t);
+static bool (*real_gl_set_attribute)(int, int);
+
+static bool use_gles(void) {
+    const char *renderer = getenv("POJAV_RENDERER");
+    return renderer != NULL && strncmp(renderer, "opengles", 8) == 0;
+}
+
+static int gles_version(void) {
+    const char *version = getenv("LIBGL_ES");
+    return version != NULL && version[0] == '2' ? 2 : 3;
+}
+
+static bool proxy_gl_set_attribute(int attr, int value) {
+    if (use_gles()) {
+        if (attr == 17) value = gles_version(); // SDL_GL_CONTEXT_MAJOR_VERSION
+        if (attr == 18) value = 0;              // SDL_GL_CONTEXT_MINOR_VERSION
+        if (attr == 19) value &= ~2;            // no SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG
+        if (attr == 20) value = 4;              // SDL_GL_CONTEXT_PROFILE_ES
+    }
+    return real_gl_set_attribute(attr, value);
+}
+
+static void prepare_gles_window(void) {
+    if (!use_gles()) return;
+    void *sdl = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
+    if (sdl == NULL) return;
+    bool (*set_hint)(const char *, const char *) = dlsym(sdl, "SDL_SetHint");
+    bool (*set_attribute)(int, int) = real_gl_set_attribute;
+    if (set_attribute == NULL) set_attribute = dlsym(sdl, "SDL_GL_SetAttribute");
+    // Renderers with their own EGL, such as MobileGlues, provide both libraries in one
+    const char *egl = getenv("POJAVEXEC_EGL");
+    if (set_hint != NULL && egl != NULL) {
+        set_hint("SDL_OPENGL_LIBRARY", egl);
+        set_hint("SDL_EGL_LIBRARY", egl);
+        set_hint("SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER", "0");
+    }
+    if (set_attribute != NULL) {
+        set_attribute(20, 4);
+        set_attribute(17, gles_version());
+        set_attribute(18, 0);
+    }
+}
+
+static void *proxy_create_window(const char *title, int w, int h, uint64_t flags) {
+    prepare_gles_window();
+    return real_create_window(title, w, h, flags);
+}
+
+static void *proxy_create_window_props(uint32_t props) {
+    prepare_gles_window();
+    return real_create_window_props(props);
+}
+
 static void *custom_dlsym(void *handle, const char *symbol) {
     static void *sdl_handle = NULL;
     void *result = BYTEHOOK_CALL_PREV(custom_dlsym, dlsym_func, handle, symbol);
     BYTEHOOK_POP_STACK();
+    if (result != NULL && symbol != NULL) {
+        if (strcmp(symbol, "SDL_CreateWindow") == 0) {
+            real_create_window = result;
+            return (void *) proxy_create_window;
+        }
+        if (strcmp(symbol, "SDL_CreateWindowWithProperties") == 0) {
+            real_create_window_props = result;
+            return (void *) proxy_create_window_props;
+        }
+        if (strcmp(symbol, "SDL_GL_SetAttribute") == 0) {
+            real_gl_set_attribute = result;
+            return (void *) proxy_gl_set_attribute;
+        }
+    }
     if (symbol != NULL && strcmp(symbol, "JNI_OnLoad") == 0) {
         if (sdl_handle == NULL) sdl_handle = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
         if (sdl_handle != NULL && handle == sdl_handle) {
