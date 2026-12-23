@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch;
 
+import com.movtery.zalithlauncher.ui.dialog.SelectRecordingDialog;
 import com.movtery.zalithlauncher.feature.record.ScreenRecorder;
 import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
 import static org.lwjgl.glfw.CallbackBridge.sendKeyPress;
@@ -643,20 +644,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 updateRecordText();
                 return;
             }
-            int[] rates = {30, 60};
-            ScreenRecorder.Quality[] qualities = ScreenRecorder.QUALITIES;
-            String[] items = new String[rates.length * qualities.length];
-            for (int i = 0; i < items.length; i++) {
-                items[i] = rates[i / qualities.length] + " FPS - " + qualities[i % qualities.length].getLabel();
-            }
-            new android.app.AlertDialog.Builder(MainActivity.this)
-                    .setTitle(R.string.record_start)
-                    .setItems(items, (dialog, which) -> {
-                        ScreenRecorder.start(MainActivity.this, MainActivity.binding.mainGameRenderView.mSurface,
-                                rates[which / qualities.length], qualities[which % qualities.length]);
-                        updateRecordText();
-                    })
-                    .show();
+            new SelectRecordingDialog(MainActivity.this, (fps, quality) -> {
+                ScreenRecorder.start(MainActivity.this, MainActivity.binding.mainGameRenderView.mSurface, fps, quality);
+                updateRecordText();
+            }).show();
         }
 
         private void dialogSendCustomKey() {

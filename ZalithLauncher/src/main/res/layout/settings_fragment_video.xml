@@ -67,6 +67,7 @@
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+<<<<<<< HEAD
                 android:id="@+id/renderer_options_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -109,6 +110,8 @@
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
+=======
+>>>>>>> parent of de4a7237 (Add MobileGlues settings to video settings)
                 android:id="@+id/renderer_local_import_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
