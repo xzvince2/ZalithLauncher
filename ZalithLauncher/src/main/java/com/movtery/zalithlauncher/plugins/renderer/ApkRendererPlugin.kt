@@ -9,7 +9,8 @@ class ApkRendererPlugin(
     path: String,
     env: Map<String, String>,
     dlopen: List<String>,
-    val packageName: String
+    val packageName: String,
+    val options: List<RendererOption> = emptyList()
 ) : RendererPlugin(
     id, displayName, uniqueIdentifier, glName, eglName, path, env, dlopen
 )

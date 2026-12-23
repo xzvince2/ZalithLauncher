@@ -17,6 +17,7 @@ import com.movtery.zalithlauncher.databinding.SettingsFragmentVideoBinding
 import com.movtery.zalithlauncher.event.single.LauncherIgnoreNotchEvent
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.plugins.driver.DriverPluginManager
+import com.movtery.zalithlauncher.plugins.renderer.ApkRendererPlugin
 import com.movtery.zalithlauncher.plugins.renderer.RendererPluginManager
 import com.movtery.zalithlauncher.renderer.Renderers
 import com.movtery.zalithlauncher.setting.AllSettings
@@ -25,6 +26,7 @@ import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.dialog.LocalRendererPluginDialog
 import com.movtery.zalithlauncher.ui.dialog.MobileGluesSettingsDialog
+import com.movtery.zalithlauncher.ui.dialog.RendererOptionsDialog
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.ListSettingsWrapper
@@ -132,6 +134,16 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         )
 
         binding.rendererDownload.setOnClickListener { ZHTools.openLink(context, UrlManager.URL_FCL_RENDERER_PLUGIN) }
+
+        BaseSettingsWrapper(context, binding.rendererOptionsLayout) {
+            val selected = AllSettings.renderer.getValue()
+            val plugin = RendererPluginManager.getRendererList()
+                .filterIsInstance<ApkRendererPlugin>()
+                .find { it.uniqueIdentifier == selected }
+            if (plugin == null || plugin.options.isEmpty()) {
+                Toast.makeText(context, R.string.setting_renderer_options_none, Toast.LENGTH_SHORT).show()
+            } else RendererOptionsDialog.show(context, plugin)
+        }
 
         BaseSettingsWrapper(context, binding.mobilegluesLayout) {
             MobileGluesSettingsDialog.show(context)

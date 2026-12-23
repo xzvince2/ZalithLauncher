@@ -26,6 +26,8 @@ import com.movtery.zalithlauncher.feature.version.VersionInfo;
 import com.movtery.zalithlauncher.plugins.driver.DriverPluginManager;
 import com.movtery.zalithlauncher.plugins.renderer.RendererPluginManager;
 import com.movtery.zalithlauncher.plugins.renderer.RendererPlugin;
+import com.movtery.zalithlauncher.plugins.renderer.ApkRendererPlugin;
+import com.movtery.zalithlauncher.plugins.renderer.RendererOptionStore;
 import com.movtery.zalithlauncher.renderer.RendererInterface;
 import com.movtery.zalithlauncher.renderer.Renderers;
 import com.movtery.zalithlauncher.setting.AllSettings;
@@ -257,6 +259,11 @@ public final class JREUtils {
         if (eglName != null) envMap.put("POJAVEXEC_EGL", eglName);
 
         envMap.put("POJAV_RENDERER", rendererId);
+
+        RendererPlugin selectedPlugin = RendererPluginManager.getSelectedRendererPlugin();
+        if (selectedPlugin instanceof ApkRendererPlugin) {
+            envMap.putAll(RendererOptionStore.environment((ApkRendererPlugin) selectedPlugin));
+        }
 
         if (RendererPluginManager.getSelectedRendererPlugin() != null) return;
 

@@ -88,12 +88,38 @@ object RendererPluginManager {
             ) }
     }
 
+    private fun addV2Plugin(context: Context, info: ApplicationInfo, config: RendererV2Config) {
+        //A plugin can have more than one launcher activity
+        if (apkRendererPluginList.any { it.uniqueIdentifier == info.packageName }) return
+
+        val appName = runCatching { context.packageManager.getApplicationLabel(info) }
+            .getOrElse { context.getString(R.string.generic_unknown) }
+        val plugin = ApkRendererPlugin(
+            config.rendererId,
+            "${config.displayName} (${context.getString(R.string.setting_renderer_from_plugins, appName)})",
+            info.packageName,
+            config.glName,
+            config.eglName,
+            info.nativeLibraryDir,
+            config.env,
+            config.dlopen,
+            info.packageName,
+            config.options
+        )
+        rendererPluginList.add(plugin)
+        apkRendererPluginList.add(plugin)
+    }
+
     /**
      * 解析 ZalithLauncher、FCL 渲染器插件
      */
     fun parseApkPlugin(context: Context, info: ApplicationInfo) {
         if (info.flags and ApplicationInfo.FLAG_SYSTEM == 0) {
             val metaData = info.metaData ?: return
+            RendererV2Config.read(context, info)?.let { config ->
+                addV2Plugin(context, info, config)
+                return
+            }
             if (
                 metaData.getBoolean("fclPlugin", false) ||
                 metaData.getBoolean("zalithRendererPlugin", false)

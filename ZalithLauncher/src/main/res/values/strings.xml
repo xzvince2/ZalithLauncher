@@ -710,4 +710,7 @@
     <string name="record_failed">The recording could not be saved</string>
     <string name="setting_mobileglues_title">MobileGlues settings</string>
     <string name="setting_mobileglues_summary">Applies on the next game launch</string>
+    <string name="setting_renderer_options_title">Renderer configuration</string>
+    <string name="setting_renderer_options_summary">Options provided by the selected renderer plugin, such as MobileGL</string>
+    <string name="setting_renderer_options_none">The selected renderer has no options</string>
 </resources>
