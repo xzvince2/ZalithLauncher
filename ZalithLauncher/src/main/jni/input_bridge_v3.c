@@ -585,3 +585,8 @@ JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeNotifyLaunch
     (*dalvikEnv)->DeleteLocalRef(dalvikEnv, copy);
     return result;
 }
+
+// Called by the SDL bindings on cursor changes. There is no cursor image to change
+JNIEXPORT void JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativeSetCursorShape(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz, __attribute__((unused)) jint shape) {
+}

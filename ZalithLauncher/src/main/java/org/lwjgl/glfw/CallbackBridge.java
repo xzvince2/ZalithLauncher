@@ -190,7 +190,6 @@ public class CallbackBridge {
 
     /** SDL games grab the mouse through SDL's relative mouse mode */
     public static void setSdlGrabbing(boolean grabbing) {
-        SdlInput.setRelative(grabbing);
         onGrabStateChanged(grabbing);
     }
 
@@ -198,6 +197,7 @@ public class CallbackBridge {
     @SuppressWarnings("unused")
     private static void onGrabStateChanged(final boolean grabbing) {
         isGrabbing = grabbing;
+        SdlInput.setRelative(grabbing);
         sChoreographer.postFrameCallbackDelayed((time) -> {
             // If the grab re-changed, skip notify process
             if(isGrabbing != grabbing) return;
