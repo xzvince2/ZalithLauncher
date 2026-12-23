@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.feature.download
 
+import com.movtery.zalithlauncher.feature.download.install.DependencyInstaller
 import android.content.Context
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -83,7 +84,8 @@ class VersionAdapter(
 
             itemView.setOnClickListener {
                 if (versionItem is ModVersionItem && versionItem.dependencies.isNotEmpty()) {
-                    ModDependenciesDialog(mContext, infoItem, versionItem.dependencies) {
+                    ModDependenciesDialog(mContext, infoItem, versionItem.dependencies) { selected ->
+                        DependencyInstaller.install(mContext, platformHelper, versionItem, selected)
                         startInstall(versionItem)
                     }.show()
                 } else {

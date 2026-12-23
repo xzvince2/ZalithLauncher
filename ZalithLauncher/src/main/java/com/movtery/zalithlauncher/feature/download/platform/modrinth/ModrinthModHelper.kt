@@ -82,7 +82,9 @@ class ModrinthModHelper {
                 if (dependencies.size() != 0) {
                     for (dependency in dependencies) {
                         val dObject = dependency.asJsonObject
-                        val dProjectId = dObject.get("project_id").asString
+                        val projectElement = dObject.get("project_id")
+                        if (projectElement == null || projectElement.isJsonNull) continue
+                        val dProjectId = projectElement.asString
                         val dependencyType = dObject.get("dependency_type").asString
 
                         if (invalidDependencies.contains(dProjectId)) continue
@@ -109,7 +111,7 @@ class ModrinthModHelper {
                             } else invalidDependencies.add(dProjectId)
                         }
                         InfoCache.DependencyInfoCache.get(dProjectId)?.let {
-                            dependencyInfoItems.add(it)
+                            dependencyInfoItems.add(it.withType(DependencyUtils.getDependencyTypeFromModrinth(dependencyType)))
                         }
                     }
                 }

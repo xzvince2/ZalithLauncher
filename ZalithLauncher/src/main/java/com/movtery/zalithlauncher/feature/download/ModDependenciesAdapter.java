@@ -1,5 +1,10 @@
 package com.movtery.zalithlauncher.feature.download;
 
+import android.view.View;
+import com.movtery.zalithlauncher.feature.download.enums.DependencyType;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import static com.movtery.zalithlauncher.feature.download.InfoAdapter.createCategoryView;
 import static com.movtery.zalithlauncher.feature.download.InfoAdapter.getTagTextView;
 
@@ -47,10 +52,22 @@ public class ModDependenciesAdapter extends RecyclerView.Adapter<ModDependencies
     private final InfoItem mInfoItem;
     private final List<DependenciesInfoItem> mData;
     private SetOnClickListener onClickListener;
+    private final Set<String> mChecked = new HashSet<>();
 
     public ModDependenciesAdapter(InfoItem item, List<DependenciesInfoItem> mData) {
         this.mInfoItem = item;
         this.mData = mData;
+        for (DependenciesInfoItem data : mData) {
+            if (data.getDependencyType() == DependencyType.REQUIRED) mChecked.add(data.getProjectId());
+        }
+    }
+
+    public List<DependenciesInfoItem> getCheckedItems() {
+        List<DependenciesInfoItem> checked = new ArrayList<>();
+        for (DependenciesInfoItem data : mData) {
+            if (mChecked.contains(data.getProjectId())) checked.add(data);
+        }
+        return checked;
     }
 
     @NonNull
@@ -99,6 +116,21 @@ public class ModDependenciesAdapter extends RecyclerView.Adapter<ModDependencies
             }
 
             binding.getRoot().getBackground().setTint(infoItem.getDependencyType().getColor());
+
+            DependencyType type = infoItem.getDependencyType();
+            int position = getBindingAdapterPosition();
+            boolean firstOfType = position <= 0 || mData.get(position - 1).getDependencyType() != type;
+            binding.sectionTextview.setVisibility(firstOfType ? View.VISIBLE : View.GONE);
+            binding.sectionTextview.setText(DependencyUtils.Companion.getTextFromType(context, type));
+
+            boolean selectable = type == DependencyType.REQUIRED || type == DependencyType.OPTIONAL;
+            binding.dependencyCheckbox.setVisibility(selectable ? View.VISIBLE : View.GONE);
+            binding.dependencyCheckbox.setOnCheckedChangeListener(null);
+            binding.dependencyCheckbox.setChecked(mChecked.contains(infoItem.getProjectId()));
+            binding.dependencyCheckbox.setOnCheckedChangeListener((button, isChecked) -> {
+                if (isChecked) mChecked.add(infoItem.getProjectId());
+                else mChecked.remove(infoItem.getProjectId());
+            });
 
             binding.sourceImageview.setImageDrawable(getPlatformIcon(infoItem.getPlatform()));
             binding.sourceTextview.setText(infoItem.getPlatform().getPName());

@@ -20,7 +20,7 @@ class ModDependenciesDialog(
     context: Context,
     private val infoItem: InfoItem,
     private val dependenciesData: List<DependenciesInfoItem>,
-    private val install: () -> Unit
+    private val install: (List<DependenciesInfoItem>) -> Unit
 ) : FullScreenDialog(context) {
     private val binding = DialogModDependenciesBinding.inflate(layoutInflater)
 
@@ -59,17 +59,19 @@ class ModDependenciesDialog(
             titleView.text = context.getString(R.string.download_install_dependencies, infoItem.title)
             downloadButton.text = context.getString(R.string.download_install, infoItem.title)
 
+            val dependencyAdapter = ModDependenciesAdapter(infoItem, data).apply {
+                setOnItemCLickListener { dismiss() }
+            }
+
             recyclerView.apply {
                 layoutManager = LinearLayoutManager(context)
                 layoutAnimation = LayoutAnimationController(AnimationUtils.loadAnimation(context, R.anim.fade_downwards))
-                adapter = ModDependenciesAdapter(infoItem, data).apply {
-                    setOnItemCLickListener { dismiss() }
-                }
+                adapter = dependencyAdapter
             }
 
             closeButton.setOnClickListener { dismiss() }
             downloadButton.setOnClickListener {
-                install()
+                install(dependencyAdapter.checkedItems)
                 dismiss()
             }
         }

@@ -24,6 +24,10 @@ open class DependenciesInfoItem(
 ) : ModInfoItem (
     classify, platform, projectId, slug, author, title, description, downloadCount, uploadDate, iconUrl, category, modloaders
 ), Comparable<DependenciesInfoItem> {
+    fun withType(type: DependencyType) = if (type == dependencyType) this else DependenciesInfoItem(
+        classify, platform, projectId, slug, author, title, description, downloadCount, uploadDate, iconUrl, category, modloaders, type
+    )
+
     override fun toString(): String {
         return "InfoItem(" +
                 "classify='$classify', " +
