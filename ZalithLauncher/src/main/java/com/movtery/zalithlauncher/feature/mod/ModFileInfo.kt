@@ -25,11 +25,17 @@ object ModFileInfo {
         // Rows are recycled: the tag says which file the row shows now
         val key = file?.takeIf { isMod(it) }?.let { "${it.absolutePath}:${it.lastModified()}" }
         name.setTag(R.id.name, key)
+        // Rows are recycled, so restore the default before deciding
+        image.scaleType = ImageView.ScaleType.CENTER_INSIDE
         if (file == null || key == null) return
 
         fun show(info: Info) {
             if (name.getTag(R.id.name) != key) return
-            info.icon?.let { image.setImageBitmap(it) }
+            info.icon?.let {
+                // Scale small icons up too, so every mod's icon has the same size
+                image.scaleType = ImageView.ScaleType.FIT_CENTER
+                image.setImageBitmap(it)
+            }
             info.name?.let {
                 name.text = it
                 detail.text = file.name
