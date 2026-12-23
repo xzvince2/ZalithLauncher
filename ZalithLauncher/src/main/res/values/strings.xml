@@ -708,4 +708,6 @@
     <string name="record_stop">Stop recording</string>
     <string name="record_saved">Recording saved: %s</string>
     <string name="record_failed">The recording could not be saved</string>
+    <string name="setting_mobileglues_title">MobileGlues settings</string>
+    <string name="setting_mobileglues_summary">Applies on the next game launch</string>
 </resources>

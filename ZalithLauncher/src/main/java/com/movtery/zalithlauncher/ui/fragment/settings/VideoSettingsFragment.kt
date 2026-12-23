@@ -24,6 +24,7 @@ import com.movtery.zalithlauncher.setting.AllStaticSettings
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.dialog.LocalRendererPluginDialog
+import com.movtery.zalithlauncher.ui.dialog.MobileGluesSettingsDialog
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.ListSettingsWrapper
@@ -131,6 +132,10 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         )
 
         binding.rendererDownload.setOnClickListener { ZHTools.openLink(context, UrlManager.URL_FCL_RENDERER_PLUGIN) }
+
+        BaseSettingsWrapper(context, binding.mobilegluesLayout) {
+            MobileGluesSettingsDialog.show(context)
+        }
 
         BaseSettingsWrapper(
             context,
