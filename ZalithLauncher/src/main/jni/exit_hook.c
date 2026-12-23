@@ -64,29 +64,60 @@ static bool proxy_gl_set_attribute(int attr, int value) {
     return real_gl_set_attribute(attr, value);
 }
 
+// The renderer's own library, such as MobileGlues, which provides both EGL and OpenGL.
+// SDL silently falls back to the system driver if it can't load it, so use the full path
+static void *renderer_handle;
+static const char *renderer_path(void) {
+    static const char *path;
+    if (path != NULL) return path;
+    const char *egl = getenv("POJAVEXEC_EGL");
+    if (egl == NULL) return NULL;
+    renderer_handle = dlopen(egl, RTLD_NOW);
+    void *symbol = renderer_handle != NULL ? dlsym(renderer_handle, "eglGetProcAddress") : NULL;
+    Dl_info info;
+    path = symbol != NULL && dladdr(symbol, &info) != 0 && info.dli_fname != NULL ? strdup(info.dli_fname) : egl;
+    __android_log_print(ANDROID_LOG_INFO, "exit_hook", "SDL EGL library: %s", path);
+    printf("SDL EGL library: %s\n", path);
+    return path;
+}
+
+static void set_renderer_hints(void *sdl) {
+    bool (*set_hint)(const char *, const char *) = dlsym(sdl, "SDL_SetHint");
+    const char *path = renderer_path();
+    if (set_hint == NULL || path == NULL) return;
+    set_hint("SDL_OPENGL_LIBRARY", path);
+    set_hint("SDL_EGL_LIBRARY", path);
+    set_hint("SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER", "0");
+}
+
+static bool (*real_gl_load_library)(const char *);
+static void *(*real_gl_get_proc_address)(const char *);
+
+static bool proxy_gl_load_library(const char *path) {
+    if (use_gles() && renderer_path() != NULL) {
+        void *sdl = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
+        if (sdl != NULL) set_renderer_hints(sdl);
+        path = renderer_path();
+    }
+    return real_gl_load_library(path);
+}
+
+// The game must get the renderer's OpenGL functions, not the system's OpenGL ES ones
+static void *proxy_gl_get_proc_address(const char *name) {
+    if (use_gles() && name != NULL && renderer_path() != NULL && renderer_handle != NULL) {
+        void *function = dlsym(renderer_handle, name);
+        if (function != NULL) return function;
+    }
+    return real_gl_get_proc_address(name);
+}
+
 static void prepare_gles_window(void) {
     if (!use_gles()) return;
     void *sdl = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
     if (sdl == NULL) return;
-    bool (*set_hint)(const char *, const char *) = dlsym(sdl, "SDL_SetHint");
     bool (*set_attribute)(int, int) = real_gl_set_attribute;
     if (set_attribute == NULL) set_attribute = dlsym(sdl, "SDL_GL_SetAttribute");
-    // Renderers with their own EGL, such as MobileGlues, provide both libraries in one
-    const char *egl = getenv("POJAVEXEC_EGL");
-    // SDL silently falls back to the system driver if it can't load this, so use the full path
-    if (egl != NULL) {
-        void *library = dlopen(egl, RTLD_NOW);
-        void *symbol = library != NULL ? dlsym(library, "eglGetProcAddress") : NULL;
-        Dl_info info;
-        if (symbol != NULL && dladdr(symbol, &info) != 0 && info.dli_fname != NULL) egl = info.dli_fname;
-        __android_log_print(ANDROID_LOG_INFO, "exit_hook", "SDL EGL library: %s", egl);
-        printf("SDL EGL library: %s\n", egl);
-    }
-    if (set_hint != NULL && egl != NULL) {
-        set_hint("SDL_OPENGL_LIBRARY", egl);
-        set_hint("SDL_EGL_LIBRARY", egl);
-        set_hint("SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER", "0");
-    }
+    set_renderer_hints(sdl);
     if (set_attribute != NULL) {
         set_attribute(20, 4);
         set_attribute(17, gles_version());
@@ -150,6 +181,14 @@ static void *custom_dlsym(void *handle, const char *symbol) {
         if (strcmp(symbol, "SDL_DestroyWindow") == 0) {
             real_destroy_window = result;
             return (void *) proxy_destroy_window;
+        }
+        if (strcmp(symbol, "SDL_GL_LoadLibrary") == 0) {
+            real_gl_load_library = result;
+            return (void *) proxy_gl_load_library;
+        }
+        if (strcmp(symbol, "SDL_GL_GetProcAddress") == 0) {
+            real_gl_get_proc_address = result;
+            return (void *) proxy_gl_get_proc_address;
         }
         if (strcmp(symbol, "SDL_GL_GetAttribute") == 0) {
             real_gl_get_attribute = result;
