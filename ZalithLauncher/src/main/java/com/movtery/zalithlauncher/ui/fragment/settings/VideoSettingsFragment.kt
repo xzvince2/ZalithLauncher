@@ -25,11 +25,7 @@ import com.movtery.zalithlauncher.setting.AllStaticSettings
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.dialog.LocalRendererPluginDialog
-<<<<<<< HEAD
-import com.movtery.zalithlauncher.ui.dialog.MobileGluesSettingsDialog
 import com.movtery.zalithlauncher.ui.dialog.RendererOptionsDialog
-=======
->>>>>>> parent of de4a7237 (Add MobileGlues settings to video settings)
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.ListSettingsWrapper
@@ -138,7 +134,6 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
 
         binding.rendererDownload.setOnClickListener { ZHTools.openLink(context, UrlManager.URL_FCL_RENDERER_PLUGIN) }
 
-<<<<<<< HEAD
         BaseSettingsWrapper(context, binding.rendererOptionsLayout) {
             val selected = AllSettings.renderer.getValue()
             val plugin = RendererPluginManager.getRendererList()
@@ -149,12 +144,6 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             } else RendererOptionsDialog.show(context, plugin)
         }
 
-        BaseSettingsWrapper(context, binding.mobilegluesLayout) {
-            MobileGluesSettingsDialog.show(context)
-        }
-
-=======
->>>>>>> parent of de4a7237 (Add MobileGlues settings to video settings)
         BaseSettingsWrapper(
             context,
             binding.rendererLocalImportLayout
