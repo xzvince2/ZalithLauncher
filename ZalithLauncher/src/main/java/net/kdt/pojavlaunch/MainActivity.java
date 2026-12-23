@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch;
 
+import com.movtery.zalithlauncher.feature.record.ScreenRecorder;
 import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
 import static org.lwjgl.glfw.CallbackBridge.sendKeyPress;
 import static org.lwjgl.glfw.CallbackBridge.windowHeight;
@@ -306,6 +307,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onStop() {
+        ScreenRecorder.stop();
+        if (mMenuSettingsInitListener != null) mMenuSettingsInitListener.updateRecordText();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 0);
         super.onStop();
     }
@@ -567,6 +570,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             //初始化点击事件
             this.binding.forceClose.setOnClickListener(this);
+            this.binding.screenRecord.setOnClickListener(this);
+            updateRecordText();
             this.binding.logOutput.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
             this.binding.openMemoryInfo.setOnCheckedChangeListener(this);
@@ -628,6 +633,32 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.hotbarWidthAdd.setOnClickListener(this);
         }
 
+        private void updateRecordText() {
+            binding.screenRecord.setText(ScreenRecorder.isRecording() ? R.string.record_stop : R.string.record_start);
+        }
+
+        private void toggleRecording() {
+            if (ScreenRecorder.isRecording()) {
+                ScreenRecorder.stop();
+                updateRecordText();
+                return;
+            }
+            int[] rates = {30, 60};
+            ScreenRecorder.Quality[] qualities = ScreenRecorder.QUALITIES;
+            String[] items = new String[rates.length * qualities.length];
+            for (int i = 0; i < items.length; i++) {
+                items[i] = rates[i / qualities.length] + " FPS - " + qualities[i % qualities.length].getLabel();
+            }
+            new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setTitle(R.string.record_start)
+                    .setItems(items, (dialog, which) -> {
+                        ScreenRecorder.start(MainActivity.this, MainActivity.binding.mainGameRenderView.mSurface,
+                                rates[which / qualities.length], qualities[which % qualities.length]);
+                        updateRecordText();
+                    })
+                    .show();
+        }
+
         private void dialogSendCustomKey() {
             keyboardDialog.setOnMultiKeycodeSelectListener(selectedKeycodes -> {
                 //模拟同时按下，同时松开按键
@@ -676,6 +707,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         @Override public void onClick(View v) {
             if (v == binding.forceClose) ZHTools.dialogForceClose(MainActivity.this);
+            else if (v == binding.screenRecord) toggleRecording();
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);

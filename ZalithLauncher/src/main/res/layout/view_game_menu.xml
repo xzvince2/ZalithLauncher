@@ -51,6 +51,18 @@
                 app:ripple_for_text="true"/>
 
             <com.movtery.zalithlauncher.ui.view.AnimTextView
+                android:id="@+id/screen_record"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:text="@string/record_start"
+                android:gravity="center_horizontal"
+                android:paddingVertical="@dimen/_12sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
+                app:ripple_for_text="true"/>
+
+            <com.movtery.zalithlauncher.ui.view.AnimTextView
                 android:id="@+id/log_output"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
