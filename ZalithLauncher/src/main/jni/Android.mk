@@ -100,6 +100,7 @@ $(info $(shell (rm $(HERE_PATH)/../jniLibs/*/libawt_headless.so)))
 
 
 
+LOCAL_PATH := $(HERE_PATH)
 include $(CLEAR_VARS)
 LOCAL_MODULE := audiotap
 LOCAL_LDLIBS := -llog -lOpenSLES
