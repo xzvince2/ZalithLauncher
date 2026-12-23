@@ -14,7 +14,7 @@ import android.view.inputmethod.BaseInputConnection;
 import android.widget.EditText;
 
 @Keep
-class SDLInputConnection extends BaseInputConnection
+public class SDLInputConnection extends BaseInputConnection
 {
     protected EditText mEditText;
     protected String mCommittedText = "";
