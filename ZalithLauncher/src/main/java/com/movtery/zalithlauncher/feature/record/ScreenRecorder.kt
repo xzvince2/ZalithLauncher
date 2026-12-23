@@ -162,11 +162,19 @@ object ScreenRecorder {
                         if (result == PixelCopy.SUCCESS) encode()
                         busy = false
                     }, capture)
-                    is TextureView -> main.post {
-                        val copied = runCatching { source.isAvailable && source.getBitmap(bitmap) != null }.getOrDefault(false)
-                        capture.post {
-                            if (copied) encode()
-                            busy = false
+                    is TextureView -> {
+                        val texture = source as TextureView
+                        main.post {
+                            val copied = runCatching {
+                                if (texture.isAvailable) {
+                                    texture.getBitmap(bitmap)
+                                    true
+                                } else false
+                            }.getOrDefault(false)
+                            capture.post {
+                                if (copied) encode()
+                                busy = false
+                            }
                         }
                     }
                     else -> busy = false
