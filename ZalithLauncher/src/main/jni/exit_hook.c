@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <stdio.h>
 #include "stdio_is.h"
 #include "environ/environ.h"
 
@@ -28,10 +29,22 @@ static jint isolated_sdl_on_load(JavaVM *vm, void *reserved) {
 static void *(*real_create_window)(const char *, int, int, uint64_t);
 static void *(*real_create_window_props)(uint32_t);
 static bool (*real_gl_set_attribute)(int, int);
+static bool (*real_gl_get_attribute)(int, int *);
+static int wanted_major, wanted_minor = -1;
 
 static bool use_gles(void) {
     const char *renderer = getenv("POJAV_RENDERER");
     return renderer != NULL && strncmp(renderer, "opengles", 8) == 0;
+}
+
+// The game reads the version back, so report what it asked for
+static bool proxy_gl_get_attribute(int attr, int *value) {
+    bool result = real_gl_get_attribute(attr, value);
+    if (result && value != NULL && use_gles()) {
+        if (attr == 17 && wanted_major > 0) *value = wanted_major;
+        if (attr == 18 && wanted_minor >= 0) *value = wanted_minor;
+    }
+    return result;
 }
 
 static int gles_version(void) {
@@ -41,6 +54,8 @@ static int gles_version(void) {
 
 static bool proxy_gl_set_attribute(int attr, int value) {
     if (use_gles()) {
+        if (attr == 17) wanted_major = value;
+        if (attr == 18) wanted_minor = value;
         if (attr == 17) value = gles_version(); // SDL_GL_CONTEXT_MAJOR_VERSION
         if (attr == 18) value = 0;              // SDL_GL_CONTEXT_MINOR_VERSION
         if (attr == 19) value &= ~2;            // no SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG
@@ -58,6 +73,15 @@ static void prepare_gles_window(void) {
     if (set_attribute == NULL) set_attribute = dlsym(sdl, "SDL_GL_SetAttribute");
     // Renderers with their own EGL, such as MobileGlues, provide both libraries in one
     const char *egl = getenv("POJAVEXEC_EGL");
+    // SDL silently falls back to the system driver if it can't load this, so use the full path
+    if (egl != NULL) {
+        void *library = dlopen(egl, RTLD_NOW);
+        void *symbol = library != NULL ? dlsym(library, "eglGetProcAddress") : NULL;
+        Dl_info info;
+        if (symbol != NULL && dladdr(symbol, &info) != 0 && info.dli_fname != NULL) egl = info.dli_fname;
+        __android_log_print(ANDROID_LOG_INFO, "exit_hook", "SDL EGL library: %s", egl);
+        printf("SDL EGL library: %s\n", egl);
+    }
     if (set_hint != NULL && egl != NULL) {
         set_hint("SDL_OPENGL_LIBRARY", egl);
         set_hint("SDL_EGL_LIBRARY", egl);
@@ -92,6 +116,10 @@ static void *custom_dlsym(void *handle, const char *symbol) {
         if (strcmp(symbol, "SDL_CreateWindowWithProperties") == 0) {
             real_create_window_props = result;
             return (void *) proxy_create_window_props;
+        }
+        if (strcmp(symbol, "SDL_GL_GetAttribute") == 0) {
+            real_gl_get_attribute = result;
+            return (void *) proxy_gl_get_attribute;
         }
         if (strcmp(symbol, "SDL_GL_SetAttribute") == 0) {
             real_gl_set_attribute = result;
