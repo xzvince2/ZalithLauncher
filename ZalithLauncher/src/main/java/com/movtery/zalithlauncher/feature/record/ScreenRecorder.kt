@@ -32,7 +32,7 @@ import kotlin.math.min
 
 /**
  * Records the game surface by copying the app's own frames, so no screen capture permission is needed.
- * Video only: touch controls and audio are not part of the recording.
+ * Game audio is included through [AudioTap]; touch controls are not part of the recording.
  */
 object ScreenRecorder {
     private const val TAG = "ScreenRecorder"
@@ -86,11 +86,11 @@ object ScreenRecorder {
 
         private lateinit var codec: MediaCodec
         private lateinit var input: Surface
-        private lateinit var muxer: MediaMuxer
+        private lateinit var muxer: RecordingMuxer
+        private var audio: AudioEncoder? = null
         private var uri: Uri? = null
         private var descriptor: ParcelFileDescriptor? = null
         private var savedName = ""
-        private var track = -1
 
         @Volatile private var stopping = false
         private var busy = false
@@ -103,7 +103,14 @@ object ScreenRecorder {
                 setInteger(MediaFormat.KEY_FRAME_RATE, fps)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
             }
-            muxer = createMuxer()
+            val rate = AudioTap.start()
+            muxer = RecordingMuxer(createMuxer(), rate > 0)
+            if (rate > 0) {
+                audio = runCatching { AudioEncoder(rate, audioOutput).apply { start() } }
+                    .onFailure { e -> Logging.e(TAG, "Recording without audio", e) }
+                    .getOrNull()
+            }
+            if (audio == null) muxer.dropAudio()
             codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
             codec.setCallback(callback, Handler(encodeThread.looper))
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
@@ -197,18 +204,24 @@ object ScreenRecorder {
             }.onFailure { e -> Logging.e(TAG, "Failed to encode a frame", e) }
         }
 
+        private val audioOutput = object : AudioEncoder.Output {
+            override fun onAudioFormat(format: MediaFormat) = muxer.setAudioFormat(format)
+            override fun onAudioSample(data: java.nio.ByteBuffer, info: MediaCodec.BufferInfo) =
+                muxer.write(false, data, info)
+            override fun onAudioFailed() = muxer.dropAudio()
+        }
+
         private val callback = object : MediaCodec.Callback() {
             override fun onInputBufferAvailable(codec: MediaCodec, index: Int) {}
 
             override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) {
-                track = muxer.addTrack(format)
-                muxer.start()
+                muxer.setVideoFormat(format)
             }
 
             override fun onOutputBufferAvailable(codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo) {
                 val data = codec.getOutputBuffer(index)
-                if (data != null && track >= 0 && info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
-                    muxer.writeSampleData(track, data, info)
+                if (data != null && info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
+                    muxer.write(true, data, info)
                 }
                 codec.releaseOutputBuffer(index, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) release()
@@ -222,8 +235,10 @@ object ScreenRecorder {
         }
 
         private fun release() {
-            val saved = runCatching { muxer.stop() }.isSuccess
-            runCatching { muxer.release() }
+            stopping = true
+            audio?.stop()
+            AudioTap.stop()
+            val saved = muxer.finish()
             runCatching { codec.stop() }
             runCatching { codec.release() }
             runCatching { input.release() }

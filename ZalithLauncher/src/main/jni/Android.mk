@@ -98,3 +98,10 @@ include $(BUILD_SHARED_LIBRARY)
 # delete fake libs after linked
 $(info $(shell (rm $(HERE_PATH)/../jniLibs/*/libawt_headless.so)))
 
+
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := audiotap
+LOCAL_LDLIBS := -llog -lOpenSLES
+LOCAL_SRC_FILES := audio_tap.c
+include $(BUILD_SHARED_LIBRARY)

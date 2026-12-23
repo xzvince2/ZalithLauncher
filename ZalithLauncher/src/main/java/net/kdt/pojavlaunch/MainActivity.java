@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch;
 
+import com.movtery.zalithlauncher.feature.record.AudioTap;
 import com.movtery.zalithlauncher.ui.dialog.SelectRecordingDialog;
 import com.movtery.zalithlauncher.feature.record.ScreenRecorder;
 import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
@@ -122,6 +123,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        //Has to happen before the game opens its audio device
+        AudioTap.install();
         minecraftVersion = getIntent().getParcelableExtra(INTENT_VERSION);
         if (minecraftVersion == null) throw new RuntimeException("The game version is not selected!");
 
