@@ -97,7 +97,7 @@ static void set_vulkan_ptr(void* ptr) {
 void load_vulkan() {
     const char* zinkPreferSystemDriver = getenv("POJAV_ZINK_PREFER_SYSTEM_DRIVER");
     int deviceApiLevel = android_get_device_api_level();
-    if (zinkPreferSystemDriver == NULL && deviceApiLevel >= 28) {
+    if ((zinkPreferSystemDriver == NULL || getenv("DRIVER_LIB") != NULL) && deviceApiLevel >= 28) {
 #ifdef ADRENO_POSSIBLE
         void* result = loadTurnipVulkan();
         if (result != NULL)

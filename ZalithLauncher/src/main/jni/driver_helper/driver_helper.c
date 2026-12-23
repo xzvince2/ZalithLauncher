@@ -4,6 +4,8 @@
 #include <EGL/egl.h>
 #include <stdbool.h>
 #include <string.h>
+#include <stdio.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <dlfcn.h>
 #include <android/dlext.h>
@@ -59,7 +61,10 @@ bool checkAdrenoGraphics() {
 }
 
 void* loadTurnipVulkan() {
-    if (!checkAdrenoGraphics())
+    // An imported driver is used on any GPU. The bundled Turnip only works on Adreno
+    const char* custom_library = getenv("DRIVER_LIB");
+    const char* custom_dir = getenv("DRIVER_DIR");
+    if (custom_library == NULL && !checkAdrenoGraphics())
         return NULL;
 
     const char* native_dir = getenv("DRIVER_PATH");
@@ -68,14 +73,17 @@ void* loadTurnipVulkan() {
     if (!native_dir) 
         return NULL;
 
-    if (!linker_ns_load(native_dir))
+    char search_path[PATH_MAX * 2];
+    snprintf(search_path, sizeof(search_path), "%s%s%s", native_dir,
+             custom_dir != NULL ? ":" : "", custom_dir != NULL ? custom_dir : "");
+    if (!linker_ns_load(search_path))
         return NULL;
 
     void* linkerhook = linker_ns_dlopen("liblinkerhook.so", RTLD_LOCAL | RTLD_NOW);
     if (!linkerhook)
         return NULL;
 
-    void* turnip_driver_handle = linker_ns_dlopen("libvulkan_freedreno.so", RTLD_LOCAL | RTLD_NOW);
+    void* turnip_driver_handle = linker_ns_dlopen(custom_library != NULL ? custom_library : "libvulkan_freedreno.so", RTLD_LOCAL | RTLD_NOW);
     if (!turnip_driver_handle) {
         dlclose(linkerhook);
         return NULL;

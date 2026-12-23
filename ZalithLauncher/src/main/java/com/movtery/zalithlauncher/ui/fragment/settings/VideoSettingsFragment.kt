@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import com.movtery.anim.AnimPlayer
 import com.movtery.anim.animations.Animations
@@ -41,9 +42,21 @@ import java.io.File
 class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment_video, SettingCategory.VIDEO) {
     private lateinit var binding: SettingsFragmentVideoBinding
     private lateinit var openDocumentLauncher: ActivityResultLauncher<Any>
+    private lateinit var openDriverLauncher: ActivityResultLauncher<Any>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        openDriverLauncher = registerForActivityResult(OpenDocumentWithExtension("zip", false)) { uris: List<Uri>? ->
+            val uri = uris?.firstOrNull() ?: return@registerForActivityResult
+            val context = requireContext().applicationContext
+            Task.runTask {
+                val file = FileTools.copyFileInBackground(context, uri, PathManager.DIR_CACHE.absolutePath)
+                DriverPluginManager.importDriver(context, file).also { FileUtils.deleteQuietly(file) }
+            }.ended(TaskExecutors.getAndroidUI()) { success ->
+                val message = if (success == true) R.string.setting_driver_imported else R.string.setting_driver_import_failed
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }.execute()
+        }
         openDocumentLauncher = registerForActivityResult(OpenDocumentWithExtension("zip", true)) { uris: List<Uri>? ->
             uris?.let { uriList ->
                 val dialog = ZHTools.showTaskRunningDialog(requireActivity())
@@ -131,6 +144,8 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
                 LocalRendererPluginDialog(requireActivity()).show()
             }
         }
+
+        binding.driverImport.setOnClickListener { openDriverLauncher.launch("zip") }
 
         val driverNames = DriverPluginManager.getDriverNameList().toTypedArray()
         ListSettingsWrapper(

@@ -178,11 +178,45 @@ static void proxy_destroy_window(void *window) {
     real_destroy_window(window);
 }
 
+// SDL opens libvulkan itself: give it the same loader as the game when a driver was imported
+static void *driver_loader;
+
+static void *custom_sdl_dlopen(const char *path, int mode) {
+    if (path != NULL && strstr(path, "libvulkan.so") != NULL) {
+        void *pojavexec = dlopen("libpojavexec.so", RTLD_NOW);
+        void *(*load)(void) = pojavexec != NULL ? dlsym(pojavexec, "maybe_load_vulkan") : NULL;
+        if (load != NULL && (driver_loader = load()) != NULL) return driver_loader;
+    }
+    void *result = BYTEHOOK_CALL_PREV(custom_sdl_dlopen, void *(*)(const char *, int), path, mode);
+    BYTEHOOK_POP_STACK();
+    return result;
+}
+
+static int custom_sdl_dlclose(void *handle) {
+    int result = 0;
+    if (handle != driver_loader) result = BYTEHOOK_CALL_PREV(custom_sdl_dlclose, int (*)(void *), handle);
+    BYTEHOOK_POP_STACK();
+    return result;
+}
+
+static void hook_sdl_vulkan(void) {
+    static bool done = false;
+    if (done || getenv("DRIVER_LIB") == NULL) return;
+    done = true;
+    void *bytehook = dlopen("libbytehook.so", RTLD_NOW);
+    bytehook_stub_t (*hook)(const char *, const char *, const char *, void *, bytehook_hooked_t, void *) =
+            bytehook != NULL ? dlsym(bytehook, "bytehook_hook_single") : NULL;
+    if (hook == NULL) return;
+    hook("libSDL3.so", NULL, "dlopen", (void *) custom_sdl_dlopen, NULL, NULL);
+    hook("libSDL3.so", NULL, "dlclose", (void *) custom_sdl_dlclose, NULL, NULL);
+}
+
 static void *custom_dlsym(void *handle, const char *symbol) {
     static void *sdl_handle = NULL;
     void *result = BYTEHOOK_CALL_PREV(custom_dlsym, dlsym_func, handle, symbol);
     BYTEHOOK_POP_STACK();
     if (result != NULL && symbol != NULL) {
+        if (strncmp(symbol, "SDL_", 4) == 0) hook_sdl_vulkan();
         if (strcmp(symbol, "SDL_CreateWindow") == 0) {
             real_create_window = result;
             return (void *) proxy_create_window;

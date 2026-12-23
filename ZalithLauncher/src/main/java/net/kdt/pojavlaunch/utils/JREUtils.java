@@ -213,6 +213,10 @@ public final class JREUtils {
     private static void setJavaEnv(Map<String, String> envMap, String jreHome) {
         envMap.put("POJAV_NATIVEDIR", DIR_NATIVE_LIB);
         envMap.put("DRIVER_PATH", DriverPluginManager.getDriver().getPath());
+        if (DriverPluginManager.getDriver().getLibrary() != null) {
+            envMap.put("DRIVER_DIR", DriverPluginManager.getDriver().getDirectory());
+            envMap.put("DRIVER_LIB", DriverPluginManager.getDriver().getLibrary());
+        }
         envMap.put("JAVA_HOME", jreHome);
         envMap.put("HOME", PathManager.DIR_GAME_HOME);
         envMap.put("TMPDIR", PathManager.DIR_CACHE.getAbsolutePath());
