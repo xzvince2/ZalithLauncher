@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch;
 
+import com.movtery.zalithlauncher.ui.dialog.SelectRecordingAudioDialog;
 import com.movtery.zalithlauncher.feature.record.AudioTap;
 import com.movtery.zalithlauncher.ui.dialog.SelectRecordingDialog;
 import com.movtery.zalithlauncher.feature.record.ScreenRecorder;
@@ -648,8 +649,16 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 return;
             }
             new SelectRecordingDialog(MainActivity.this, (fps, quality) -> {
-                ScreenRecorder.start(MainActivity.this, MainActivity.binding.mainGameRenderView.mSurface, fps, quality);
-                updateRecordText();
+                new SelectRecordingAudioDialog(MainActivity.this, withMic -> {
+                    if (withMic && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 0);
+                        Toast.makeText(MainActivity.this, R.string.record_audio_permission, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    ScreenRecorder.start(MainActivity.this, MainActivity.binding.mainGameRenderView.mSurface, fps, quality, withMic);
+                    updateRecordText();
+                }).show();
             }).show();
         }
 

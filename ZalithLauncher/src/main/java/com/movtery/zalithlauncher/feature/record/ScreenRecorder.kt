@@ -53,11 +53,11 @@ object ScreenRecorder {
 
     /** Must be called on the UI thread */
     @JvmStatic
-    fun start(context: Context, source: View?, fps: Int, quality: Quality): Boolean {
+    fun start(context: Context, source: View?, fps: Int, quality: Quality, withMic: Boolean): Boolean {
         if (session != null) return true
         if (source == null || source.width <= 0 || source.height <= 0) return false
         return runCatching {
-            session = Session(context.applicationContext, source, fps, quality).apply { begin() }
+            session = Session(context.applicationContext, source, fps, quality, withMic).apply { begin() }
         }.onFailure { e ->
             Logging.e(TAG, "Failed to start recording", e)
             Toast.makeText(context, e.toString(), Toast.LENGTH_LONG).show()
@@ -71,7 +71,7 @@ object ScreenRecorder {
         session = null
     }
 
-    private class Session(val context: Context, val source: View, val fps: Int, quality: Quality) {
+    private class Session(val context: Context, val source: View, val fps: Int, quality: Quality, val withMic: Boolean) {
         //Encoders want even sizes, multiples of 16 are the safest
         private val scale = min(1f, quality.maxHeight.toFloat() / min(source.width, source.height))
         private val width = ((source.width * scale).toInt() / 16 * 16).coerceAtLeast(16)
@@ -106,7 +106,7 @@ object ScreenRecorder {
             val rate = AudioTap.start()
             muxer = RecordingMuxer(createMuxer(), rate > 0)
             if (rate > 0) {
-                audio = runCatching { AudioEncoder(rate, audioOutput).apply { start() } }
+                audio = runCatching { AudioEncoder(rate, audioOutput, withMic).apply { start() } }
                     .onFailure { e -> Logging.e(TAG, "Recording without audio", e) }
                     .getOrNull()
             }

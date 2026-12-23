@@ -9,7 +9,7 @@ import java.nio.ByteOrder
 /**
  * Encodes the tapped game audio to AAC on its own thread
  */
-class AudioEncoder(private val rate: Int, private val output: Output) {
+class AudioEncoder(private val rate: Int, private val output: Output, withMic: Boolean) {
     interface Output {
         fun onAudioFormat(format: MediaFormat)
         fun onAudioSample(data: java.nio.ByteBuffer, info: MediaCodec.BufferInfo)
@@ -26,6 +26,11 @@ class AudioEncoder(private val rate: Int, private val output: Output) {
         configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
     }
 
+    //Recording continues with game audio only if the microphone can't be opened
+    private val microphone = if (!withMic) null else runCatching { Microphone(rate) }
+        .onFailure { e -> Logging.e("AudioEncoder", "Failed to open the microphone", e) }
+        .getOrNull()
+
     private val thread = Thread({
         runCatching { run() }.onFailure { e ->
             Logging.e("AudioEncoder", "Audio recording failed", e)
@@ -33,6 +38,7 @@ class AudioEncoder(private val rate: Int, private val output: Output) {
         }
         runCatching { codec.stop() }
         runCatching { codec.release() }
+        microphone?.release()
     }, "record-audio")
 
     fun start() {
@@ -68,6 +74,7 @@ class AudioEncoder(private val rate: Int, private val output: Output) {
                         //Pad with silence only when the game falls clearly behind, to stay in sync
                         if (expected - frames > rate / 5) count = CHUNK
                         if (count > 0) {
+                            microphone?.mixInto(samples, count)
                             val buffer = codec.getInputBuffer(index)!!
                             buffer.order(ByteOrder.nativeOrder()).asShortBuffer().put(samples, 0, count * 2)
                             codec.queueInputBuffer(index, 0, count * 4, timeUs, 0)
