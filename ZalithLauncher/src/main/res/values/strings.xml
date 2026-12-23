@@ -425,6 +425,8 @@
     <string name="setting_use_surface_view_title">Use Alternative Surface Rendering</string>
     <string name="setting_use_surface_view_desc">May help improve performance on devices limited by GPU capabilities</string>
     <string name="setting_sustained_performance_title">Enable Sustained Performance Mode</string>
+    <string name="setting_graphics_backend_title">Graphics API (Minecraft 26.2+)</string>
+    <string name="setting_graphics_backend_default">Game default</string>
     <string name="setting_force_vsync_title">Force V-Sync</string>
     <string name="setting_limit_overheating_throttling">Prevent overheating throttling by limiting peak performance</string>
     <string name="setting_vsync_in_zink_title">Allow V-Sync with Zink</string>

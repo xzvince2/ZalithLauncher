@@ -194,6 +194,16 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             binding.alternateSurface
         )
 
+        ListSettingsWrapper(
+            context,
+            AllSettings.graphicsBackend,
+            binding.graphicsBackendLayout,
+            binding.graphicsBackendTitle,
+            binding.graphicsBackendValue,
+            arrayOf(getString(R.string.setting_graphics_backend_default), "OpenGL", "Vulkan"),
+            arrayOf("default", "opengl", "vulkan")
+        )
+
         SwitchSettingsWrapper(
             context,
             AllSettings.forceVsync,

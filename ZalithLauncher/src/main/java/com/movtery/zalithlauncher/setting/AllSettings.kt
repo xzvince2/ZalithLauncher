@@ -35,6 +35,9 @@ class AllSettings {
         val alternateSurface = BooleanSettingUnit("alternate_surface", false)
 
         @JvmStatic
+        val graphicsBackend = StringSettingUnit("graphics_backend", "default")
+
+        @JvmStatic
         val forceVsync = BooleanSettingUnit("force_vsync", false)
 
         @JvmStatic

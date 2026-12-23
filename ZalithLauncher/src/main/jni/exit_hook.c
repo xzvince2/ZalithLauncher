@@ -111,6 +111,19 @@ static void *proxy_gl_get_proc_address(const char *name) {
     return real_gl_get_proc_address(name);
 }
 
+// The launcher's FPS counter lives in libpojavexec, which only sees its own buffer swaps
+static bool (*real_gl_swap_window)(void *);
+static void (*count_frame)(void);
+
+static bool proxy_gl_swap_window(void *window) {
+    if (count_frame == NULL) {
+        void *pojavexec = dlopen("libpojavexec.so", RTLD_NOW);
+        if (pojavexec != NULL) count_frame = dlsym(pojavexec, "calculateFPS");
+    }
+    if (count_frame != NULL) count_frame();
+    return real_gl_swap_window(window);
+}
+
 static void prepare_gles_window(void) {
     if (!use_gles()) return;
     void *sdl = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
@@ -189,6 +202,10 @@ static void *custom_dlsym(void *handle, const char *symbol) {
         if (strcmp(symbol, "SDL_GL_GetProcAddress") == 0) {
             real_gl_get_proc_address = result;
             return (void *) proxy_gl_get_proc_address;
+        }
+        if (strcmp(symbol, "SDL_GL_SwapWindow") == 0) {
+            real_gl_swap_window = result;
+            return (void *) proxy_gl_swap_window;
         }
         if (strcmp(symbol, "SDL_GL_GetAttribute") == 0) {
             real_gl_get_attribute = result;

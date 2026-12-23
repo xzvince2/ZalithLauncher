@@ -229,6 +229,7 @@ class LaunchGame {
 
             //预处理
             Tools.disableSplash(gameDirPath)
+            Tools.setGraphicsBackend(gameDirPath, AllSettings.graphicsBackend.getValue())
             val launchClassPath = Tools.generateLaunchClassPath(versionInfo, minecraftVersion)
 
             val launchArgs = LaunchArgs(

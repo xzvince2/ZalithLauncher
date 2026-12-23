@@ -122,6 +122,25 @@ public final class Tools {
         }
     }
 
+    /** Writes the chosen graphics API to options.txt. Only Minecraft 26.2+ reads it */
+    public static void setGraphicsBackend(File gameDir, String backend) {
+        if ("default".equals(backend)) return;
+        File options = new File(gameDir, "options.txt");
+        String line = "preferredGraphicsBackend:\"" + backend + "\"";
+        try {
+            String content = options.exists() ? Tools.read(options.getAbsolutePath()) : "";
+            if (content.contains("preferredGraphicsBackend:")) {
+                content = content.replaceFirst("preferredGraphicsBackend:[^\r\n]*", line);
+            } else {
+                if (!content.isEmpty() && !content.endsWith("\n")) content += "\n";
+                content += line + "\n";
+            }
+            Tools.write(options.getAbsolutePath(), content);
+        } catch (IOException e) {
+            Logging.w(InfoDistributor.LAUNCHER_NAME, "Could not set the graphics API", e);
+        }
+    }
+
     public static String fromStringArray(String[] strArr) {
         StringBuilder builder = new StringBuilder();
         for (int i = 0; i < strArr.length; i++) {
