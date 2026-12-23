@@ -698,4 +698,10 @@
     <!-- Sponsorship Related -->
     <string name="request_sponsorship_title">Support My Development</string>
     <string name="request_sponsorship_message">Most of the content in this software is developed and maintained by me alone. If you find this software helpful and are in a position to do so, I hope you will consider sponsoring me to give me more motivation to continue developing and improving it. Thank you for your support!</string>
+    <string name="file_edit">Edit</string>
+    <string name="file_editor_save">Save</string>
+    <string name="file_editor_undo">Undo</string>
+    <string name="file_editor_redo">Redo</string>
+    <string name="file_editor_saved">Saved</string>
+    <string name="file_editor_discard">Discard unsaved changes?</string>
 </resources>

@@ -18,6 +18,7 @@ import com.movtery.zalithlauncher.databinding.FragmentFilesBinding
 import com.movtery.zalithlauncher.event.sticky.FileSelectorEvent
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
+import com.movtery.zalithlauncher.ui.dialog.TextEditorDialog
 import com.movtery.zalithlauncher.ui.dialog.EditTextDialog
 import com.movtery.zalithlauncher.ui.dialog.FilesDialog
 import com.movtery.zalithlauncher.ui.dialog.FilesDialog.FilesButton
@@ -332,7 +333,9 @@ class FilesFragment : FragmentWithAnim(R.layout.fragment_files) {
 
     private fun showDialog(file: File) {
         val filesButton = FilesButton()
-        filesButton.setButtonVisibility(true, true, true, true, true, false)
+        val editable = TextEditorDialog.canEdit(file)
+        filesButton.setButtonVisibility(true, true, true, true, true, editable)
+        if (editable) filesButton.setMoreButtonText(getString(R.string.file_edit))
         val message = if (file.isDirectory) {
             getString(R.string.file_folder_message)
         } else {
@@ -346,6 +349,7 @@ class FilesFragment : FragmentWithAnim(R.layout.fragment_files) {
             },
             binding.fileRecyclerView.fullPath, file)
         filesDialog.setCopyButtonClick { binding.operateView.pasteButton.visibility = View.VISIBLE }
+        filesDialog.setMoreButtonClick { TextEditorDialog(requireContext(), file).show() }
         filesDialog.show()
     }
 
