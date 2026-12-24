@@ -17,11 +17,14 @@ class AllSettings {
         val controlOpacity = IntSettingUnit("controlOpacity", 100)
 
         /** "800x600", or empty to follow the resolution ratio */
+        @JvmStatic
         val customResolution = StringSettingUnit("customResolution", "")
 
         /** Black bars around a custom resolution instead of stretching it */
+        @JvmStatic
         val keepAspectRatio = BooleanSettingUnit("keepAspectRatio", false)
 
+        @JvmStatic
         val renderer = StringSettingUnit("renderer", "opengles2")
 
         @JvmStatic
