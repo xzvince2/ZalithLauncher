@@ -1,6 +1,8 @@
 package com.movtery.zalithlauncher.feature.download
 
+import android.graphics.Color
 import com.movtery.zalithlauncher.feature.download.install.DependencyInstaller
+import com.movtery.zalithlauncher.feature.download.install.InstalledFiles
 import android.content.Context
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -79,6 +81,11 @@ class VersionAdapter(
                 binding.tagsLayout.addView(getTagTextView(R.string.download_info_modloader, modloaderText))
             }
             binding.tagsLayout.addView(getTagTextView(getDownloadTypeText(versionItem.versionType)))
+            if (InstalledFiles.isInstalled(infoItem.classify, versionItem.fileName)) {
+                binding.tagsLayout.addView(getTagTextView(mContext.getString(R.string.download_installed_reinstall)).apply {
+                    setTextColor(Color.rgb(76, 175, 80))
+                })
+            }
 
             binding.downloadLink.setOnClickListener { ZHTools.openLink(mContext, versionItem.fileUrl) }
 

@@ -714,4 +714,9 @@
     <string name="record_audio_internal">Internal audio</string>
     <string name="record_audio_mic">Mic + internal audio</string>
     <string name="record_audio_permission">Allow the microphone, then start the recording again</string>
+    <string name="download_installed_reinstall">Installed - tap to reinstall</string>
+    <string name="download_quick">Quick download</string>
+    <string name="download_quick_searching">Finding a version for %s…</string>
+    <string name="download_quick_none">No compatible version for this game version</string>
+    <string name="download_quick_installed">%s is already installed</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.movtery.zalithlauncher.feature.download
 
+import com.movtery.zalithlauncher.feature.download.enums.Classify
+import com.movtery.zalithlauncher.feature.download.install.QuickInstaller
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -114,6 +116,9 @@ class InfoAdapter(
                         ZHTools.swapFragmentWithAnim(fragment, DownloadModFragment::class.java, DownloadModFragment.TAG, null)
                     }
                 }
+
+                quickDownload.visibility = if (item.classify == Classify.MOD) View.VISIBLE else View.GONE
+                quickDownload.setOnClickListener { QuickInstaller.install(mContext, item) }
 
                 titleTextview.text =
                     if (ZHTools.areaChecks("zh")) {

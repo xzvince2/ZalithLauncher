@@ -7,6 +7,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.ContextExecutor
 import com.movtery.zalithlauncher.feature.download.Filters
 import com.movtery.zalithlauncher.feature.download.enums.Classify
+import com.movtery.zalithlauncher.feature.download.install.InstalledFiles
 import com.movtery.zalithlauncher.feature.download.item.InfoItem
 import com.movtery.zalithlauncher.feature.download.item.ModLoaderWrapper
 import com.movtery.zalithlauncher.feature.download.item.ScreenshotItem
@@ -165,33 +166,18 @@ abstract class AbstractPlatformHelper(val api: ApiHandler) {
         install: (File, String) -> Unit
     ) {
         val file = File(version.fileName)
-        val fileName = "".takeIf { !AllSettings.addFullResourceName.getValue() }
+        val prefix = "".takeIf { !AllSettings.addFullResourceName.getValue() }
             ?: "[${if (ZHTools.areaChecks("zh") && translatedName?.isNotEmpty() == true) translatedName else name}] "
 
-        EditTextDialog.Builder(context)
-            .setTitle(R.string.download_install_custom_name)
-            .setEditText(FileTools.ensureValidFilename("$fileName${file.nameWithoutExtension}"))
-            .setAsRequired()
-            .setConfirmListener { editText, _ ->
-                val string = editText.text.toString()
-                if (FileTools.isFilenameInvalid(editText)) {
-                    return@setConfirmListener false
-                }
+        //No name prompt: a copy that is already installed is overwritten, keeping its name
+        val installFile = InstalledFiles.find(targetPath, version.fileName)
+            ?: File(targetPath, "${FileTools.ensureValidFilename("$prefix${file.nameWithoutExtension}")}.${file.extension}")
 
-                val installFile = File(targetPath, "${string}.${file.extension}")
-
-                if (installFile.exists()) {
-                    editText.error = context.getString(R.string.file_rename_exitis)
-                    return@setConfirmListener false
-                }
-
-                val progressKey = installFile.absolutePath
-                if (!taskRunning(progressKey)) {
-                    install(installFile, progressKey)
-                    ProgressLayout.setProgress(progressKey, 0, R.string.generic_waiting)
-                }
-                true
-            }.showDialog()
+        val progressKey = installFile.absolutePath
+        if (!taskRunning(progressKey)) {
+            install(installFile, progressKey)
+            ProgressLayout.setProgress(progressKey, 0, R.string.generic_waiting)
+        }
     }
 
     abstract fun copy(): AbstractPlatformHelper

@@ -83,6 +83,7 @@
         style="@style/TextAppearance.AppCompat.Body1"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:paddingEnd="@dimen/_26sdp"
         android:ellipsize="end"
         android:singleLine="true"
         android:textSize="@dimen/_10ssp"
@@ -105,5 +106,19 @@
         app:layout_constraintStart_toStartOf="@+id/description_textview"
         app:layout_constraintEnd_toEndOf="@+id/description_textview"
         app:layout_constraintTop_toBottomOf="@+id/description_textview"/>
+
+    <ImageButton
+        android:id="@+id/quick_download"
+        android:layout_width="@dimen/_26sdp"
+        android:layout_height="@dimen/_26sdp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/download_quick"
+        android:focusable="false"
+        android:padding="@dimen/_4sdp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_download"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </com.movtery.zalithlauncher.ui.layout.AnimConstraintLayout>

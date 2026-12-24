@@ -56,7 +56,7 @@ object DependencyInstaller {
                     queue.addAll(best.dependencies.filter { it.dependencyType == DependencyType.REQUIRED })
 
                     val target = File(modsDir, File(best.fileName).name)
-                    if (!target.exists()) {
+                    if (InstalledFiles.find(modsDir, best.fileName) == null) {
                         helper.installMod(dependency, best, target, target.absolutePath)
                     }
                 }.onFailure { e ->
