@@ -345,6 +345,30 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/delete_version_icon"
                 app:layout_constraintTop_toBottomOf="@+id/version_copy" />
+
+            <ImageView
+                android:id="@+id/export_version_icon"
+                android:layout_width="@dimen/_32sdp"
+                android:layout_height="@dimen/_32sdp"
+                android:layout_marginStart="@dimen/_16sdp"
+                android:scaleType="centerInside"
+                android:scaleX="0.86"
+                android:scaleY="0.86"
+                app:layout_constraintBottom_toBottomOf="@+id/version_export"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/version_export"
+                app:srcCompat="@drawable/ic_share" />
+
+            <com.movtery.zalithlauncher.ui.view.AnimButton
+                android:id="@+id/version_export"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/padding_heavy"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:text="@string/version_manager_export"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/export_version_icon"
+                app:layout_constraintTop_toBottomOf="@+id/version_delete" />
             
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

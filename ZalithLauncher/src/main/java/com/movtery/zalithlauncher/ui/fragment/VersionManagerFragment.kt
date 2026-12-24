@@ -1,6 +1,9 @@
 package com.movtery.zalithlauncher.ui.fragment
 
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +11,8 @@ import com.movtery.anim.AnimPlayer
 import com.movtery.anim.animations.Animations
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.databinding.FragmentVersionManagerBinding
+import com.movtery.zalithlauncher.feature.mod.modpack.ModPackExporter
+import com.movtery.zalithlauncher.ui.dialog.SelectOptionDialog
 import com.movtery.zalithlauncher.feature.version.NoVersionException
 import com.movtery.zalithlauncher.feature.version.Version
 import com.movtery.zalithlauncher.feature.version.VersionsManager
@@ -25,6 +30,42 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
     }
 
     private lateinit var binding: FragmentVersionManagerBinding
+
+    private var exportFormat = ModPackExporter.Format.MODRINTH
+    private val exportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri -> uri?.let { export(it) } }
+
+    private fun openExportDialog(version: Version) {
+        SelectOptionDialog(
+            requireActivity(), R.string.version_manager_export,
+            arrayOf("Modrinth (.mrpack)", "CurseForge (.zip)")
+        ) { position ->
+            exportFormat = ModPackExporter.Format.entries[position]
+            val extension = if (exportFormat == ModPackExporter.Format.MODRINTH) "mrpack" else "zip"
+            exportLauncher.launch("${version.getVersionName()}.$extension")
+        }.show()
+    }
+
+    private fun export(uri: Uri) {
+        val activity = requireActivity()
+        val version = VersionsManager.getCurrentVersion() ?: return
+        val format = exportFormat
+        val dialog = ZHTools.showTaskRunningDialog(activity)
+        Task.runTask {
+            activity.contentResolver.openOutputStream(uri, "wt")!!.use {
+                ModPackExporter.export(version, format, it)
+            }
+        }.ended(TaskExecutors.getAndroidUI()) { result ->
+            result ?: return@ended
+            var message = activity.getString(R.string.version_manager_export_done, result.referenced, result.bundled)
+            if (result.lookupFailed) message += "\n" + activity.getString(R.string.version_manager_export_offline)
+            Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+        }.finallyTask(TaskExecutors.getAndroidUI()) {
+            dialog.dismiss()
+        }.onThrowable { Tools.showErrorRemote(it) }
+            .execute()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,6 +91,7 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
             versionRename.setOnClickListener(fragment)
             versionCopy.setOnClickListener(fragment)
             versionDelete.setOnClickListener(fragment)
+            versionExport.setOnClickListener(fragment)
         }
     }
 
@@ -99,6 +141,7 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
                     }
                 }
                 versionCopy -> VersionsManager.openCopyDialog(activity, version)
+                versionExport -> openExportDialog(version)
                 versionDelete -> {
                     TipDialog.Builder(activity)
                         .setTitle(R.string.generic_warning)
