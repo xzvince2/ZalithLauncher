@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.utils;
 
+import com.movtery.zalithlauncher.utils.file.LogUploader;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -387,7 +388,21 @@ public final class ZHTools {
         return isAdreno;
     }
 
-    public static synchronized void shareLogs(Context context) {
+    public static void shareLogs(Context context) {
+        CharSequence[] actions = {
+                context.getString(R.string.logs_share_file),
+                context.getString(R.string.logs_upload)
+        };
+        new AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+                .setTitle(R.string.main_share_logs)
+                .setItems(actions, (dialog, which) -> {
+                    if (which == 0) shareLogsFile(context);
+                    else LogUploader.upload(context);
+                })
+                .show();
+    }
+
+    private static synchronized void shareLogsFile(Context context) {
         AlertDialog dialog = ZHTools.createTaskRunningDialog(context);
 
         Task.runTask(() -> {

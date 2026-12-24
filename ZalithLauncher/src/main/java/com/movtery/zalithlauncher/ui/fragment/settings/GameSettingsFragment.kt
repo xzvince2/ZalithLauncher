@@ -119,7 +119,14 @@ class GameSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment
         ).toInt()
         else deviceRam - (if (deviceRam < 3064) 800 else 1024) //To have a minimum for the device to breathe
 
-        SeekBarSettingsWrapper(
+        //Locked: only what is free right now. Unlocked: the whole device
+        fun allocationLimit(): Int {
+            if (Architecture.is32BitsDevice() || deviceRam < 2048) return maxRAM
+            if (!AllSettings.ramAllocationLock.getValue()) return deviceRam
+            return (getFreeDeviceMemory(context) / 1024 / 1024).toInt().coerceIn(256, maxOf(deviceRam, 256))
+        }
+
+        val allocationWrapper = SeekBarSettingsWrapper(
             context,
             AllSettings.ramAllocation.value,
             binding.allocationLayout,
@@ -129,7 +136,7 @@ class GameSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment
             binding.allocation,
             "MB"
         ) { wrapper ->
-            wrapper.seekbarView.max = maxRAM
+            wrapper.seekbarView.max = allocationLimit()
             wrapper.seekbarView.progress = AllSettings.ramAllocation.value.getValue()
             wrapper.setSeekBarValueTextView()
 
@@ -141,6 +148,24 @@ class GameSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment
                     seekbarView.progress.toLong()
                 )
             }
+        }
+
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.ramAllocationLock,
+            binding.allocationLockLayout,
+            binding.allocationLock
+        ).setOnCheckedChangeListener { _, _, listener ->
+            listener.onSave()
+            val seekBar = allocationWrapper.seekbarView
+            seekBar.max = allocationLimit()
+            //A value above the new limit is lowered to it
+            if (AllSettings.ramAllocation.value.getValue() > seekBar.max) {
+                AllSettings.ramAllocation.value.put(seekBar.max).save()
+                seekBar.progress = seekBar.max
+            }
+            allocationWrapper.setSeekBarValueTextView()
+            updateMemoryInfo(requireContext(), seekBar.progress.toLong())
         }
 
         SwitchSettingsWrapper(

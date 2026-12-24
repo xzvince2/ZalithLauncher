@@ -124,6 +124,9 @@ class AllSettings {
         }
 
         @JvmStatic
+        val ramAllocationLock = BooleanSettingUnit("allocation_lock", true)
+
+        @JvmStatic
         val javaSandbox = BooleanSettingUnit("java_sandbox", true)
 
         @JvmStatic

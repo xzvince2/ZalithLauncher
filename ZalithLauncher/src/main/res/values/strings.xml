@@ -719,4 +719,10 @@
     <string name="download_quick_searching">Finding a version for %s…</string>
     <string name="download_quick_none">No compatible version for this game version</string>
     <string name="download_quick_installed">%s is already installed</string>
+    <string name="setting_memory_lock_title">Lock memory allocation</string>
+    <string name="setting_memory_lock_desc">Locked: up to the free memory. Unlocked: up to all of the device memory, which can get the game killed.</string>
+    <string name="logs_share_file">Share as a file</string>
+    <string name="logs_upload">Upload to mclo.gs (anyone with the link can read it)</string>
+    <string name="logs_uploaded">Link copied: %s</string>
+    <string name="logs_upload_failed">Upload failed: %s</string>
 </resources>
