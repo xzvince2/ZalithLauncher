@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.utils;
 
+import com.movtery.zalithlauncher.ui.dialog.SelectOptionDialog;
 import com.movtery.zalithlauncher.ui.activity.SplashActivity;
 import android.app.ActivityManager;
 import com.movtery.zalithlauncher.utils.file.LogUploader;
@@ -119,11 +120,8 @@ public final class ZHTools {
                 ctx.getString(R.string.force_close_to_launcher),
                 ctx.getString(R.string.force_close_exit)
         };
-        new AlertDialog.Builder(ctx, R.style.CustomAlertDialogTheme)
-                .setTitle(R.string.option_force_close)
-                .setItems(actions, (dialog, which) -> forceClose(ctx, which == 0))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        new SelectOptionDialog(ctx, R.string.option_force_close, actions,
+                position -> forceClose(ctx, position == 0)).show();
     }
 
     private static void forceClose(Context ctx, boolean toLauncher) {
@@ -414,13 +412,10 @@ public final class ZHTools {
                 context.getString(R.string.logs_share_file),
                 context.getString(R.string.logs_upload)
         };
-        new AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
-                .setTitle(R.string.main_share_logs)
-                .setItems(actions, (dialog, which) -> {
-                    if (which == 0) shareLogsFile(context);
-                    else LogUploader.upload(context);
-                })
-                .show();
+        new SelectOptionDialog(context, R.string.main_share_logs, actions, position -> {
+            if (position == 0) shareLogsFile(context);
+            else LogUploader.upload(context);
+        }).show();
     }
 
     private static synchronized void shareLogsFile(Context context) {

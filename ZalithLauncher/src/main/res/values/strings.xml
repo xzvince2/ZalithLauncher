@@ -738,4 +738,10 @@
     <string name="custom_resolution_bars">Custom resolution: %s (black bars)</string>
     <string name="custom_resolution_keep_aspect">Keep aspect ratio (black bars)</string>
     <string name="custom_resolution_stretch">Stretch to fill the screen</string>
+    <string name="file_editor_search">Search</string>
+    <string name="file_editor_go_to_line">Go to line</string>
+    <string name="file_editor_dark">Dark</string>
+    <string name="file_editor_light">Light</string>
+    <string name="file_editor_previous">Previous</string>
+    <string name="file_editor_next">Next</string>
 </resources>

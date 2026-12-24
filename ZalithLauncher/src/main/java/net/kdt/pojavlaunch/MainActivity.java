@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch;
 
-import androidx.appcompat.app.AlertDialog;
+import com.movtery.zalithlauncher.ui.dialog.EditTextDialog;
+import com.movtery.zalithlauncher.ui.dialog.SelectOptionDialog;
 import android.widget.EditText;
 import com.movtery.zalithlauncher.ui.dialog.SelectRecordingAudioDialog;
 import com.movtery.zalithlauncher.feature.record.AudioTap;
@@ -720,35 +721,32 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     getString(AllSettings.getKeepAspectRatio().getValue()
                             ? R.string.custom_resolution_stretch : R.string.custom_resolution_keep_aspect)
             };
-            new AlertDialog.Builder(MainActivity.this, R.style.CustomAlertDialogTheme)
-                    .setTitle(R.string.custom_resolution)
-                    .setItems(items, (dialog, which) -> {
-                        if (which == 0) applyResolution("");
-                        else if (which <= presets.length) applyResolution(presets[which - 1]);
-                        else if (which == presets.length + 1) enterResolution();
-                        else {
-                            AllSettings.getKeepAspectRatio().put(!AllSettings.getKeepAspectRatio().getValue()).save();
-                            applyResolution(AllSettings.getCustomResolution().getValue());
-                        }
-                    })
-                    .show();
+            new SelectOptionDialog(MainActivity.this, R.string.custom_resolution, items, which -> {
+                if (which == 0) applyResolution("");
+                else if (which <= presets.length) applyResolution(presets[which - 1]);
+                else if (which == presets.length + 1) enterResolution();
+                else {
+                    AllSettings.getKeepAspectRatio().put(!AllSettings.getKeepAspectRatio().getValue()).save();
+                    applyResolution(AllSettings.getCustomResolution().getValue());
+                }
+            }).show();
         }
 
         private void enterResolution() {
-            EditText input = new EditText(MainActivity.this);
-            input.setHint("800x600");
-            input.setSingleLine(true);
-            input.setText(AllSettings.getCustomResolution().getValue());
-            new AlertDialog.Builder(MainActivity.this, R.style.CustomAlertDialogTheme)
+            new EditTextDialog.Builder(MainActivity.this)
                     .setTitle(R.string.custom_resolution)
-                    .setView(input)
-                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    .setHintText("800x600")
+                    .setEditText(AllSettings.getCustomResolution().getValue())
+                    .setConfirmListener((input, checked) -> {
                         int[] size = MinecraftGLSurface.parseResolution(input.getText().toString());
-                        if (size == null) Toast.makeText(MainActivity.this, R.string.custom_resolution_invalid, Toast.LENGTH_SHORT).show();
-                        else applyResolution(size[0] + "x" + size[1]);
+                        if (size == null) {
+                            input.setError(getString(R.string.custom_resolution_invalid));
+                            return false;
+                        }
+                        applyResolution(size[0] + "x" + size[1]);
+                        return true;
                     })
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
+                    .showDialog();
         }
 
         private void replacementCustomControls() {
