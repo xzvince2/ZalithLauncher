@@ -266,7 +266,7 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/setting_control_opacity_title"
+                    android:text="@string/control_opacity_title"
                     android:singleLine="true"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
