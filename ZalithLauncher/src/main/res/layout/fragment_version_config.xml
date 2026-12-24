@@ -255,6 +255,31 @@
                         android:textSize="@dimen/_13ssp" />
 
                     <TextView
+                        android:id="@+id/ram_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:text="@string/version_config_ram_title" />
+
+                    <TextView
+                        android:id="@+id/ram_desc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="@dimen/_10ssp" />
+
+                    <com.movtery.zalithlauncher.ui.view.AnimEditText
+                        android:id="@+id/ram_edit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/background_item"
+                        android:ems="10"
+                        android:hint="@string/pedit_default"
+                        android:inputType="number"
+                        android:maxLength="6"
+                        android:padding="@dimen/padding_heavy"
+                        android:textSize="@dimen/_13ssp" />
+
+                    <TextView
                         android:id="@+id/runtime_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

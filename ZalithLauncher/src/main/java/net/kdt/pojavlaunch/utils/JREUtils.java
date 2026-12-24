@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch.utils;
 
+import com.movtery.zalithlauncher.feature.version.VersionConfig;
 import static com.movtery.zalithlauncher.utils.path.PathManager.DIR_NATIVE_LIB;
 import static net.kdt.pojavlaunch.Architecture.ARCH_X86;
 import static net.kdt.pojavlaunch.Architecture.is64BitsDevice;
@@ -397,8 +398,8 @@ public final class JREUtils {
         userArgs.add("-javaagent:" + LibPath.MIO_LIB_PATCHER.getAbsolutePath());
 
         //Add automatically generated args
-        userArgs.add("-Xms" + AllSettings.getRamAllocation().getValue().getValue() + "M");
-        userArgs.add("-Xmx" + AllSettings.getRamAllocation().getValue().getValue() + "M");
+        userArgs.add("-Xms" + VersionConfig.currentRamAllocation() + "M");
+        userArgs.add("-Xmx" + VersionConfig.currentRamAllocation() + "M");
         if (Renderers.INSTANCE.isCurrentRendererValid()) userArgs.add("-Dorg.lwjgl.opengl.libname=" + loadGraphicsLibrary());
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one
@@ -409,7 +410,7 @@ public final class JREUtils {
         userArgs.add("-XX:ActiveProcessorCount=" + java.lang.Runtime.getRuntime().availableProcessors());
 
         userArgs.addAll(JVMArgs);
-        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, AllSettings.getRamAllocation().getValue().getValue()), Toast.LENGTH_SHORT).show());
+        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, VersionConfig.currentRamAllocation()), Toast.LENGTH_SHORT).show());
         System.out.println(JVMArgs);
         for (int i = 0; i < userArgs.size(); i++) {
             String arg = userArgs.get(i);

@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.launch
 
+import com.movtery.zalithlauncher.feature.version.VersionConfig
 import android.app.Activity
 import android.content.Context
 import android.os.Build
@@ -261,10 +262,10 @@ class LaunchGame {
                 R.string.address_memory_warning_msg
             } else R.string.memory_warning_msg
 
-            if (AllSettings.ramAllocation.value.getValue() > freeDeviceMemory) {
+            if (VersionConfig.currentRamAllocation() > freeDeviceMemory) {
                 val builder = TipDialog.Builder(activity)
                     .setTitle(R.string.generic_warning)
-                    .setMessage(activity.getString(stringId, freeDeviceMemory, AllSettings.ramAllocation.value.getValue()))
+                    .setMessage(activity.getString(stringId, freeDeviceMemory, VersionConfig.currentRamAllocation()))
                     .setWarning()
                     .setCenterMessage(false)
                     .setShowCancel(false)

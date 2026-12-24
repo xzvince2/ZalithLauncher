@@ -745,4 +745,6 @@
     <string name="file_editor_light">Light</string>
     <string name="file_editor_previous">Previous</string>
     <string name="file_editor_next">Next</string>
+    <string name="version_config_ram_title">Memory for this instance (MB)</string>
+    <string name="version_config_ram_desc">Leave empty to use the launcher setting. Device total: %1$d MB</string>
 </resources>

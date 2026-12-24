@@ -6,6 +6,7 @@ import android.os.Parcelable
 import com.google.gson.JsonParser
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.feature.log.Logging
+import com.movtery.zalithlauncher.feature.version.VersionsManager
 import com.movtery.zalithlauncher.feature.version.VersionsManager.getZalithVersionPath
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils.getStringNotNull
@@ -22,6 +23,8 @@ class VersionConfig(private var versionPath: File) : Parcelable {
     private var control: String = ""
     private var customPath: String = ""
     private var customInfo: String = ""
+    /** MB, 0 follows the launcher setting */
+    private var ramAllocation: Int = 0
 
     constructor(
         filePath: File,
@@ -32,7 +35,8 @@ class VersionConfig(private var versionPath: File) : Parcelable {
         driver: String = "",
         control: String = "",
         customPath: String = "",
-        customInfo: String = ""
+        customInfo: String = "",
+        ramAllocation: Int = 0
     ) : this(filePath) {
         this.isolationType = isolationType
         this.javaDir = javaDir
@@ -42,6 +46,7 @@ class VersionConfig(private var versionPath: File) : Parcelable {
         this.control = control
         this.customPath = customPath
         this.customInfo = customInfo
+        this.ramAllocation = ramAllocation
     }
 
     fun copy(): VersionConfig = VersionConfig(versionPath,
@@ -52,7 +57,8 @@ class VersionConfig(private var versionPath: File) : Parcelable {
         getStringNotNull(driver),
         getStringNotNull(control),
         getStringNotNull(customPath),
-        getStringNotNull(customInfo)
+        getStringNotNull(customInfo),
+        ramAllocation
     )
 
     fun save() {
@@ -121,6 +127,14 @@ class VersionConfig(private var versionPath: File) : Parcelable {
 
     fun setCustomInfo(customInfo: String) { this.customInfo = customInfo }
 
+    fun getRamAllocation(): Int = ramAllocation
+
+    fun setRamAllocation(ramAllocation: Int) { this.ramAllocation = ramAllocation }
+
+    /** What the game is actually launched with */
+    fun getEffectiveRamAllocation(): Int =
+        if (ramAllocation > 0) ramAllocation else AllSettings.ramAllocation.value.getValue()
+
     fun checkDifferent(otherConfig: VersionConfig): Boolean {
         return !(this.getIsolationType() == otherConfig.getIsolationType() &&
                 this.getJavaDir() == otherConfig.getJavaDir() &&
@@ -129,7 +143,8 @@ class VersionConfig(private var versionPath: File) : Parcelable {
                 this.getDriver() == otherConfig.getDriver() &&
                 this.getControl() == otherConfig.getControl() &&
                 this.getCustomPath() == otherConfig.getCustomPath() &&
-                this.getCustomInfo() == otherConfig.getCustomInfo())
+                this.getCustomInfo() == otherConfig.getCustomInfo() &&
+                this.getRamAllocation() == otherConfig.getRamAllocation())
     }
 
     private fun getIsolationTypeNotNull(type: IsolationType?) = type ?: IsolationType.FOLLOW_GLOBAL
@@ -146,9 +161,16 @@ class VersionConfig(private var versionPath: File) : Parcelable {
         dest.writeString(getStringNotNull(control))
         dest.writeString(getStringNotNull(customPath))
         dest.writeString(getStringNotNull(customInfo))
+        dest.writeInt(ramAllocation)
     }
 
     companion object CREATOR : Parcelable.Creator<VersionConfig> {
+        /** Memory for the selected instance, in MB */
+        @JvmStatic
+        fun currentRamAllocation(): Int =
+            VersionsManager.getCurrentVersion()?.getVersionConfig()?.getEffectiveRamAllocation()
+                ?: AllSettings.ramAllocation.value.getValue()
+
         override fun createFromParcel(parcel: Parcel): VersionConfig {
             val versionPath = File(parcel.readString().orEmpty())
             val isolationType = IsolationType.entries.getOrNull(parcel.readInt()) ?: IsolationType.FOLLOW_GLOBAL
@@ -159,7 +181,8 @@ class VersionConfig(private var versionPath: File) : Parcelable {
             val control = parcel.readString().orEmpty()
             val customPath = parcel.readString().orEmpty()
             val customInfo = parcel.readString().orEmpty()
-            return VersionConfig(versionPath, isolationType, javaDir, javaArgs, renderer, driver, control, customPath, customInfo)
+            val ramAllocation = parcel.readInt()
+            return VersionConfig(versionPath, isolationType, javaDir, javaArgs, renderer, driver, control, customPath, customInfo, ramAllocation)
         }
 
         override fun newArray(size: Int): Array<VersionConfig?> {

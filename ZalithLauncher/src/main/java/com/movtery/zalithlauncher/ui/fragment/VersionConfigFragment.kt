@@ -111,6 +111,14 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                 mTempConfig?.setJavaArgs(getEditableValue(text))
             }
 
+            val totalRam = Tools.getTotalDeviceMemory(requireContext())
+            ramDesc.text = getString(R.string.version_config_ram_desc, totalRam)
+            ramEdit.doAfterTextChanged { text ->
+                //Empty follows the launcher setting; anything else stays within what the device has
+                val value = getEditableValue(text).toIntOrNull()
+                mTempConfig?.setRamAllocation(value?.coerceIn(256, maxOf(totalRam, 256)) ?: 0)
+            }
+
             initSpinners(isolationType, rendererSpinner, driverSpinner, runtimeSpinner)
         }
 
@@ -329,6 +337,8 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                 customInfoEdit.setText(config.getCustomInfo())
                 //JVM 启动参数
                 jvmArgsEdit.setText(config.getJavaArgs())
+
+                ramEdit.setText(config.getRamAllocation().takeIf { it > 0 }?.toString() ?: "")
 
                 //Java 运行环境
                 val runtimes = MultiRTUtils.getRuntimes()
