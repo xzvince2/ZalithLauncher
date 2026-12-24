@@ -16,6 +16,10 @@ class AllStaticSettings {
          */
         @JvmField var scaleFactor = AllSettings.resolutionRatio.getValue() / 100f
 
+        /** Game pixels per screen pixel on each axis. They differ when a custom resolution is stretched */
+        @JvmField var scaleX = scaleFactor
+        @JvmField var scaleY = scaleFactor
+
         /**
          * 禁用双击交换手中物品 Boolean
          */

@@ -142,8 +142,8 @@ public class HotbarView extends View implements View.OnLayoutChangeListener, Run
     private void adaptiveReset() {
         ViewGroup.MarginLayoutParams marginLayoutParams = getMarginLayoutParams();
         int height;
-        marginLayoutParams.width = mWidth = mcScale(180);
-        marginLayoutParams.height = height = mcScale(20);
+        marginLayoutParams.width = mWidth = mcScale(180, AllStaticSettings.scaleX);
+        marginLayoutParams.height = height = mcScale(20, AllStaticSettings.scaleY);
         marginLayoutParams.leftMargin = (CallbackBridge.physicalWidth / 2) - (mWidth / 2);
         marginLayoutParams.topMargin = CallbackBridge.physicalHeight - height;
         setLayoutParams(marginLayoutParams);
@@ -198,8 +198,8 @@ public class HotbarView extends View implements View.OnLayoutChangeListener, Run
         return actionMasked == MotionEvent.ACTION_UP || actionMasked == MotionEvent.ACTION_CANCEL;
     }
 
-    private int mcScale(int input) {
-        return (int)((mGuiScale * input)/ AllStaticSettings.scaleFactor);
+    private int mcScale(int input, float scale) {
+        return (int)((mGuiScale * input)/ scale);
     }
 
     @Override

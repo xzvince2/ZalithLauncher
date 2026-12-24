@@ -1,5 +1,7 @@
 package net.kdt.pojavlaunch;
 
+import androidx.appcompat.app.AlertDialog;
+import android.widget.EditText;
 import com.movtery.zalithlauncher.ui.dialog.SelectRecordingAudioDialog;
 import com.movtery.zalithlauncher.feature.record.AudioTap;
 import com.movtery.zalithlauncher.ui.dialog.SelectRecordingDialog;
@@ -555,6 +557,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             //初始化Seekbar的值
             MenuUtils.initSeekBarValue(this.binding.resolutionScaler, AllSettings.getResolutionRatio().getValue(), this.binding.resolutionScalerValue, "%");
             binding.resolutionScalerPreview.setText(VideoSettingsFragment.getResolutionRatioPreview(getResources(), AllSettings.getResolutionRatio().getValue()));
+            MenuUtils.initSeekBarValue(this.binding.controlOpacity, AllSettings.getControlOpacity().getValue(), this.binding.controlOpacityValue, "%");
+            this.binding.controlOpacity.setOnSeekBarChangeListener(this);
+            this.binding.controlOpacityRemove.setOnClickListener(this);
+            this.binding.controlOpacityAdd.setOnClickListener(this);
+            this.binding.customResolution.setOnClickListener(this);
+            showCustomResolution();
             MenuUtils.initSeekBarValue(this.binding.timeLongPressTrigger, AllSettings.getTimeLongPressTrigger().getValue(), this.binding.timeLongPressTriggerValue, "ms");
             MenuUtils.initSeekBarValue(this.binding.mouseSpeed, AllSettings.getMouseSpeed().getValue(), this.binding.mouseSpeedValue, "%");
             MenuUtils.initSeekBarValue(this.binding.gyroSensitivity, AllSettings.getGyroSensitivity().getValue(), this.binding.gyroSensitivityValue, "%");
@@ -688,6 +696,53 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
         }
 
+        private void showCustomResolution() {
+            String value = AllSettings.getCustomResolution().getValue();
+            binding.customResolution.setText(value.isEmpty()
+                    ? getString(R.string.custom_resolution)
+                    : getString(R.string.custom_resolution_active, value));
+        }
+
+        private void applyResolution(String value) {
+            AllSettings.getCustomResolution().put(value).save();
+            showCustomResolution();
+            MainActivity.binding.mainGameRenderView.refreshSize();
+        }
+
+        private void chooseResolution() {
+            String[] presets = {"640x480", "800x600", "1024x768", "1280x720"};
+            CharSequence[] items = {
+                    getString(R.string.custom_resolution_off),
+                    presets[0], presets[1], presets[2], presets[3],
+                    getString(R.string.custom_resolution_enter)
+            };
+            new AlertDialog.Builder(MainActivity.this, R.style.CustomAlertDialogTheme)
+                    .setTitle(R.string.custom_resolution)
+                    .setItems(items, (dialog, which) -> {
+                        if (which == 0) applyResolution("");
+                        else if (which <= presets.length) applyResolution(presets[which - 1]);
+                        else enterResolution();
+                    })
+                    .show();
+        }
+
+        private void enterResolution() {
+            EditText input = new EditText(MainActivity.this);
+            input.setHint("800x600");
+            input.setSingleLine(true);
+            input.setText(AllSettings.getCustomResolution().getValue());
+            new AlertDialog.Builder(MainActivity.this, R.style.CustomAlertDialogTheme)
+                    .setTitle(R.string.custom_resolution)
+                    .setView(input)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        int[] size = MinecraftGLSurface.parseResolution(input.getText().toString());
+                        if (size == null) Toast.makeText(MainActivity.this, R.string.custom_resolution_invalid, Toast.LENGTH_SHORT).show();
+                        else applyResolution(size[0] + "x" + size[1]);
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
         private void replacementCustomControls() {
             SelectControlsDialog dialog = new SelectControlsDialog(MainActivity.this, file -> {
                 try {
@@ -715,6 +770,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);
+            else if (v == binding.customResolution) chooseResolution();
+            else if (v == binding.controlOpacityRemove) MenuUtils.adjustSeekbar(binding.controlOpacity, -1);
+            else if (v == binding.controlOpacityAdd) MenuUtils.adjustSeekbar(binding.controlOpacity, 1);
             else if (v == binding.resolutionScalerRemove) MenuUtils.adjustSeekbar(binding.resolutionScaler, -1);
             else if (v == binding.resolutionScalerAdd) MenuUtils.adjustSeekbar(binding.resolutionScaler, 1);
             else if (v == binding.disableGesturesLayout) MenuUtils.toggleSwitchState(binding.disableGestures);
@@ -750,7 +808,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         private void updateSeekbarValue(SeekBar seekbar, boolean saveValue) {
             int progress = seekbar == null ? 0 : seekbar.getProgress();
 
-            if (seekbar == binding.resolutionScaler) {
+            if (seekbar == binding.controlOpacity) {
+                AllSettings.getControlOpacity().put(progress).save();
+
+                MenuUtils.updateSeekbarValue(progress, binding.controlOpacityValue, "%");
+                MainActivity.binding.mainControlLayout.refreshControlOpacity();
+            } else if (seekbar == binding.resolutionScaler) {
                 if (saveValue) AllSettings.getResolutionRatio().put(progress).save();
 
                 MenuUtils.updateSeekbarValue(progress, binding.resolutionScalerValue, "%");

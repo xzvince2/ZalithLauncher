@@ -205,7 +205,7 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
             // Mouse found
             if(CallbackBridge.isGrabbing()) return false;
-            CallbackBridge.sendCursorPos(   e.getX(i) * AllStaticSettings.scaleFactor, e.getY(i) * AllStaticSettings.scaleFactor);
+            CallbackBridge.sendCursorPos(   e.getX(i) * AllStaticSettings.scaleX, e.getY(i) * AllStaticSettings.scaleY);
             return true; //mouse event handled successfully
         }
         if (mIngameProcessor == null || mInGUIProcessor == null) return true;
@@ -244,8 +244,8 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_HOVER_MOVE:
-                CallbackBridge.mouseX = (event.getX(mouseCursorIndex) * AllStaticSettings.scaleFactor);
-                CallbackBridge.mouseY = (event.getY(mouseCursorIndex) * AllStaticSettings.scaleFactor);
+                CallbackBridge.mouseX = (event.getX(mouseCursorIndex) * AllStaticSettings.scaleX);
+                CallbackBridge.mouseY = (event.getY(mouseCursorIndex) * AllStaticSettings.scaleY);
                 CallbackBridge.sendCursorPos(CallbackBridge.mouseX, CallbackBridge.mouseY);
                 return true;
             case MotionEvent.ACTION_SCROLL:
@@ -350,12 +350,22 @@ public class MinecraftGLSurface extends View implements GrabListener {
     public void refreshSize() {
         int newWidth = Tools.getDisplayFriendlyRes(Tools.currentDisplayMetrics.widthPixels, AllStaticSettings.scaleFactor);
         int newHeight = Tools.getDisplayFriendlyRes(Tools.currentDisplayMetrics.heightPixels, AllStaticSettings.scaleFactor);
+        int[] custom = parseResolution(AllSettings.getCustomResolution().getValue());
+        if (custom != null) {
+            newWidth = custom[0];
+            newHeight = custom[1];
+        }
         if (newHeight < 1 || newWidth < 1) {
             Logging.e("MGLSurface", String.format(Locale.getDefault(), "Impossible resolution : %dx%d", newWidth, newHeight));
             return;
         }
         windowWidth = newWidth;
         windowHeight = newHeight;
+        // The surface fills the view whatever its buffer size is, so touches are mapped per axis
+        AllStaticSettings.scaleX = custom == null ? AllStaticSettings.scaleFactor
+                : (float) newWidth / Tools.currentDisplayMetrics.widthPixels;
+        AllStaticSettings.scaleY = custom == null ? AllStaticSettings.scaleFactor
+                : (float) newHeight / Tools.currentDisplayMetrics.heightPixels;
         if(mSurface == null){
             Logging.w("MGLSurface", "Attempt to refresh size on null surface");
             return;
@@ -374,6 +384,20 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
         CallbackBridge.sendUpdateWindowSize(windowWidth, windowHeight);
         EventBus.getDefault().post(new RefreshHotbarEvent());
+    }
+
+    /** Reads "800x600". Returns null if it isn't a usable resolution */
+    public static int[] parseResolution(String value) {
+        String[] parts = value.trim().toLowerCase(Locale.ROOT).split("x");
+        if (parts.length != 2) return null;
+        try {
+            int width = Integer.parseInt(parts[0].trim()) & ~1;
+            int height = Integer.parseInt(parts[1].trim()) & ~1;
+            if (width < 320 || width > 7680 || height < 240 || height > 4320) return null;
+            return new int[]{width, height};
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private void realStart(Surface surface){

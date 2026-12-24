@@ -729,4 +729,10 @@
     <string name="download_installed">Installed</string>
     <string name="force_close_to_launcher">Back to launcher</string>
     <string name="force_close_exit">Close launcher</string>
+    <string name="control_opacity_title">Control opacity</string>
+    <string name="custom_resolution">Custom resolution</string>
+    <string name="custom_resolution_active">Custom resolution: %s (stretched)</string>
+    <string name="custom_resolution_off">Off (use the resolution scale)</string>
+    <string name="custom_resolution_enter">Enter size…</string>
+    <string name="custom_resolution_invalid">Use a size like 800x600</string>
 </resources>

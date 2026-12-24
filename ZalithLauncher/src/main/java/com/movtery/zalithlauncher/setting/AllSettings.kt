@@ -14,6 +14,11 @@ class AllSettings {
     companion object {
         // Video
         @JvmStatic
+        val controlOpacity = IntSettingUnit("controlOpacity", 100)
+
+        /** "800x600", or empty to follow the resolution ratio */
+        val customResolution = StringSettingUnit("customResolution", "")
+
         val renderer = StringSettingUnit("renderer", "opengles2")
 
         @JvmStatic

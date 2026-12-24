@@ -152,7 +152,7 @@ public class ControlLayout extends FrameLayout {
 		final ControlButton view = new ControlButton(this, controlButton);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * controlOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}
@@ -176,7 +176,7 @@ public class ControlLayout extends FrameLayout {
 		final ControlDrawer view = new ControlDrawer(this,drawerData == null ? mLayout.mDrawerDataList.get(mLayout.mDrawerDataList.size()-1) : drawerData);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * controlOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}
@@ -201,7 +201,7 @@ public class ControlLayout extends FrameLayout {
 		final ControlSubButton view = new ControlSubButton(this, controlButton, drawer);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * controlOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}else{
@@ -225,7 +225,7 @@ public class ControlLayout extends FrameLayout {
 		ControlJoystick view = new ControlJoystick(this, data);
 
 		if (!mModifiable) {
-			view.setAlpha(view.getProperties().opacity);
+			view.setAlpha(view.getProperties().opacity * controlOpacity());
 			view.setFocusable(false);
 			view.setFocusableInTouchMode(false);
 		}
@@ -268,6 +268,18 @@ public class ControlLayout extends FrameLayout {
 		mControlVisible = isVisible;
 		for(ControlInterface button : getButtonChildren()){
 			button.setVisible(((button.getProperties().displayInGame && isGrabbing()) || (button.getProperties().displayInMenu && !isGrabbing())) && isVisible);
+		}
+	}
+
+	/** The in-game "control opacity" slider, on top of each control's own opacity */
+	private static float controlOpacity() {
+		return AllSettings.getControlOpacity().getValue() / 100f;
+	}
+
+	public void refreshControlOpacity() {
+		if (mModifiable) return;
+		for (ControlInterface button : getButtonChildren()) {
+			button.getControlView().setAlpha(button.getProperties().opacity * controlOpacity());
 		}
 	}
 

@@ -109,7 +109,7 @@ public class Gamepad implements GrabListener, GamepadHandler {
         mPointerImageView.setImageDrawable(ZHTools.customMouse(ctx));
         mPointerImageView.getDrawable().setFilterBitmap(false);
 
-        int size = (int) ((22 * MCOptions.INSTANCE.getMcScale()) / AllStaticSettings.scaleFactor);
+        int size = (int) ((22 * MCOptions.INSTANCE.getMcScale()) / AllStaticSettings.scaleX);
         mPointerImageView.setLayoutParams(new FrameLayout.LayoutParams(size, size));
 
         mMapProvider = mapProvider;
@@ -152,7 +152,7 @@ public class Gamepad implements GrabListener, GamepadHandler {
 
     public void notifyGUISizeChange(int newSize){
         //Change the pointer size to match UI
-        int size = (int) ((22 * newSize) / AllStaticSettings.scaleFactor);
+        int size = (int) ((22 * newSize) / AllStaticSettings.scaleX);
         mPointerImageView.post(() -> mPointerImageView.setLayoutParams(new FrameLayout.LayoutParams(size, size)));
 
     }
@@ -225,7 +225,7 @@ public class Gamepad implements GrabListener, GamepadHandler {
             if(!isGrabbing){
                 CallbackBridge.mouseX = MathUtils.clamp(CallbackBridge.mouseX, 0, CallbackBridge.windowWidth);
                 CallbackBridge.mouseY = MathUtils.clamp(CallbackBridge.mouseY, 0, CallbackBridge.windowHeight);
-                placePointerView((int) (CallbackBridge.mouseX / AllStaticSettings.scaleFactor), (int) (CallbackBridge.mouseY/ AllStaticSettings.scaleFactor));
+                placePointerView((int) (CallbackBridge.mouseX / AllStaticSettings.scaleX), (int) (CallbackBridge.mouseY/ AllStaticSettings.scaleY));
             }
 
             //Send the mouse to the game
@@ -337,7 +337,7 @@ public class Gamepad implements GrabListener, GamepadHandler {
         placePointerView(CallbackBridge.physicalWidth/2, CallbackBridge.physicalHeight/2);
         mPointerImageView.setVisibility(View.VISIBLE);
         // Sensitivity in menu is MC and HARDWARE resolution dependent
-        mMouseSensitivity = 19 * AllStaticSettings.scaleFactor / mSensitivityFactor;
+        mMouseSensitivity = 19 * AllStaticSettings.scaleX / mSensitivityFactor;
     }
 
     @Override

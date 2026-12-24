@@ -82,8 +82,8 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
             }
         } else {
             // Position is updated by many events, hence it is send regardless of the event value
-            CallbackBridge.mouseX += (mVector[0] * AllStaticSettings.scaleFactor);
-            CallbackBridge.mouseY += (mVector[1] * AllStaticSettings.scaleFactor);
+            CallbackBridge.mouseX += (mVector[0] * AllStaticSettings.scaleX);
+            CallbackBridge.mouseY += (mVector[1] * AllStaticSettings.scaleY);
             CallbackBridge.sendCursorPos(CallbackBridge.mouseX, CallbackBridge.mouseY);
         }
 
