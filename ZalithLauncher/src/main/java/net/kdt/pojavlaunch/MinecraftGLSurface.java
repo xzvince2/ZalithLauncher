@@ -396,6 +396,7 @@ public class MinecraftGLSurface extends View implements GrabListener {
         }
 
         CallbackBridge.sendUpdateWindowSize(windowWidth, windowHeight);
+        com.movtery.zalithlauncher.game.sdl.SdlBridge.resize(windowWidth, windowHeight);
         EventBus.getDefault().post(new RefreshHotbarEvent());
     }
 

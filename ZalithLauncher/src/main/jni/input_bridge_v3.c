@@ -10,6 +10,7 @@
  * - Implements glfwSetCursorPos() to handle grab camera pos correctly.
  */
  
+#include <android/native_window.h>
 #include <assert.h>
 #include <dlfcn.h>
 #include <jni.h>
@@ -435,6 +436,11 @@ void noncritical_send_mouse_button(__attribute__((unused)) JNIEnv* env, __attrib
 void critical_send_screen_size(jint width, jint height) {
     pojav_environ->savedWidth = width;
     pojav_environ->savedHeight = height;
+    // pojavInit pins the buffers to the starting size, so they have to follow later changes
+    if (pojav_environ->pojavWindow && width > 0 && height > 0) {
+        ANativeWindow_setBuffersGeometry(pojav_environ->pojavWindow, width, height,
+                                         ANativeWindow_getFormat(pojav_environ->pojavWindow));
+    }
     if (pojav_environ->isInputReady) {
         if (pojav_environ->GLFW_invoke_FramebufferSize) {
             if (pojav_environ->isUseStackQueueCall) {

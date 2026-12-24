@@ -33,6 +33,20 @@ public final class SdlBridge {
         }
     }
 
+    /** SDL isn't told about new sizes by the GLFW path, so pass them on */
+    public static void resize(int width, int height) {
+        if (!sdlEnabled) return;
+        try {
+            SDLSurface surface = SDLActivity.getSDLSurface();
+            if (surface != null) {
+                surface.surfaceChanged();
+                surface.nativeResize(width, height);
+            }
+        } catch (Throwable e) {
+            Log.e("SdlBridge", "Failed to resize the SDL surface", e);
+        }
+    }
+
     /** Called when the game calls SDL_Init */
     public static synchronized boolean enable(int width, int height) {
         if (sdlEnabled) return true;
