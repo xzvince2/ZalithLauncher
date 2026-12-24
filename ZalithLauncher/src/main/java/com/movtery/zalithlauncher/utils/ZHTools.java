@@ -1,5 +1,7 @@
 package com.movtery.zalithlauncher.utils;
 
+import com.movtery.zalithlauncher.ui.activity.SplashActivity;
+import android.app.ActivityManager;
 import com.movtery.zalithlauncher.utils.file.LogUploader;
 import android.Manifest;
 import android.content.Context;
@@ -113,16 +115,35 @@ public final class ZHTools {
     }
 
     public static void dialogForceClose(Context ctx) {
-        new TipDialog.Builder(ctx)
+        CharSequence[] actions = {
+                ctx.getString(R.string.force_close_to_launcher),
+                ctx.getString(R.string.force_close_exit)
+        };
+        new AlertDialog.Builder(ctx, R.style.CustomAlertDialogTheme)
                 .setTitle(R.string.option_force_close)
-                .setMessage(R.string.force_exit_confirm)
-                .setConfirmClickListener(checked -> {
-                    try {
-                        ZHTools.killProcess();
-                    } catch (Throwable th) {
-                        Logging.w(InfoDistributor.LAUNCHER_NAME, "Could not enable System.exit() method!", th);
-                    }
-                }).showDialog();
+                .setItems(actions, (dialog, which) -> forceClose(ctx, which == 0))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void forceClose(Context ctx, boolean toLauncher) {
+        try {
+            if (toLauncher) {
+                Intent intent = new Intent(ctx, SplashActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                ctx.startActivity(intent);
+            } else {
+                ActivityManager manager = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+                for (ActivityManager.AppTask task : manager.getAppTasks()) task.finishAndRemoveTask();
+                //The launcher runs in its own process, apart from the game
+                for (ActivityManager.RunningAppProcessInfo process : manager.getRunningAppProcesses()) {
+                    if (process.pid != android.os.Process.myPid()) android.os.Process.killProcess(process.pid);
+                }
+            }
+            ZHTools.killProcess();
+        } catch (Throwable th) {
+            Logging.w(InfoDistributor.LAUNCHER_NAME, "Could not enable System.exit() method!", th);
+        }
     }
 
     /**

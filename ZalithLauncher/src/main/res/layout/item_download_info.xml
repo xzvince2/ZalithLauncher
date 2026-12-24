@@ -107,6 +107,18 @@
         app:layout_constraintEnd_toEndOf="@+id/description_textview"
         app:layout_constraintTop_toBottomOf="@+id/description_textview"/>
 
+    <TextView
+        android:id="@+id/installed_textview"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/download_installed"
+        android:textColor="#4CAF50"
+        android:textSize="@dimen/_8ssp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/quick_download"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:ignore="SmallSp" />
+
     <ImageButton
         android:id="@+id/quick_download"
         android:layout_width="@dimen/_26sdp"

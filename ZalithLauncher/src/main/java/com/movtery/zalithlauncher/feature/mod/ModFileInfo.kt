@@ -2,6 +2,8 @@ package com.movtery.zalithlauncher.feature.mod
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.util.LruCache
 import android.widget.ImageView
 import android.widget.TextView
@@ -27,6 +29,8 @@ object ModFileInfo {
         name.setTag(R.id.name, key)
         // Rows are recycled, so restore the default before deciding
         image.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        image.colorFilter = null
+        image.alpha = 1f
         if (file == null || key == null) return
 
         fun show(info: Info) {
@@ -35,9 +39,15 @@ object ModFileInfo {
                 // Scale small icons up too, so every mod's icon has the same size
                 image.scaleType = ImageView.ScaleType.FIT_CENTER
                 image.setImageBitmap(it)
+                if (file.name.endsWith(ModUtils.DISABLE_JAR_FILE_SUFFIX)) {
+                    // Greyed and faded, so disabled mods stand out while keeping their icon
+                    image.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+                    image.alpha = 0.4f
+                }
             }
             info.name?.let {
-                name.text = it
+                val disabled = file.name.endsWith(ModUtils.DISABLE_JAR_FILE_SUFFIX)
+                name.text = if (disabled) "$it (${name.context.getString(R.string.mod_disabled)})" else it
                 detail.text = file.name
                 detail.visibility = android.view.View.VISIBLE
                 detailLayout.visibility = android.view.View.VISIBLE
@@ -50,6 +60,14 @@ object ModFileInfo {
             cache.put(key, info)
             TaskExecutors.runInUIThread { show(info) }
         }
+    }
+
+    /** The name the mod gives itself. Reads the jar, so call off the main thread */
+    fun modName(file: File): String? {
+        if (!isMod(file)) return null
+        val key = "${file.absolutePath}:${file.lastModified()}"
+        val info = cache.get(key) ?: runCatching { read(file) }.getOrDefault(Info(null, null)).also { cache.put(key, it) }
+        return info.name
     }
 
     private fun isMod(file: File) =

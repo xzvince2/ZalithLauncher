@@ -2,6 +2,8 @@ package com.movtery.zalithlauncher.feature.download
 
 import com.movtery.zalithlauncher.feature.download.enums.Classify
 import com.movtery.zalithlauncher.feature.download.install.QuickInstaller
+import com.movtery.zalithlauncher.feature.download.install.InstalledFiles
+import com.movtery.zalithlauncher.task.TaskExecutors
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -119,6 +121,17 @@ class InfoAdapter(
 
                 quickDownload.visibility = if (item.classify == Classify.MOD) View.VISIBLE else View.GONE
                 quickDownload.setOnClickListener { QuickInstaller.install(mContext, item) }
+
+                installedTextview.visibility = View.GONE
+                if (item.classify == Classify.MOD) {
+                    TaskExecutors.getDefault().execute {
+                        val installed = InstalledFiles.matches(InstalledFiles.installedModNames(), item.title)
+                        TaskExecutors.runInUIThread {
+                            // The row may show another project by now
+                            if (installed && this@ViewHolder.item === item) installedTextview.visibility = View.VISIBLE
+                        }
+                    }
+                }
 
                 titleTextview.text =
                     if (ZHTools.areaChecks("zh")) {

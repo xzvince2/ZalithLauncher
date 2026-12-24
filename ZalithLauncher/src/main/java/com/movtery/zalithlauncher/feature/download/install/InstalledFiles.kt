@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.feature.download.install
 
 import com.movtery.zalithlauncher.feature.download.enums.Classify
+import com.movtery.zalithlauncher.feature.mod.ModFileInfo
 import com.movtery.zalithlauncher.feature.download.platform.AbstractPlatformHelper
 import com.movtery.zalithlauncher.utils.file.FileTools
 import java.io.File
@@ -20,6 +21,23 @@ object InstalledFiles {
         val wanted = normalize("${FileTools.ensureValidFilename(file.nameWithoutExtension)}.${file.extension}")
         return dir.listFiles()?.firstOrNull { it.isFile && normalize(it.name) == wanted }
     }
+
+    private fun simplify(name: String) = name.lowercase().filter { it.isLetterOrDigit() }
+
+    /**
+     * Search results don't say which files they have, so compare the project's title
+     * with the names installed mods give themselves
+     */
+    fun installedModNames(): Set<String> = runCatching {
+        AbstractPlatformHelper.getModsPath().listFiles()
+            ?.mapNotNull { ModFileInfo.modName(it) }
+            ?.map { simplify(it) }
+            ?.toSet()
+    }.getOrNull() ?: emptySet()
+
+    fun matches(names: Set<String>, title: String): Boolean =
+        //"Sodium" and "Iris Shaders [Fabric]" style titles: ignore bracketed extras
+        simplify(title.replace(Regex("\\s*[\\[(].*?[\\])]"), "")) in names
 
     /** Modpacks and worlds are unpacked, so they can't be told apart this way */
     fun isInstalled(classify: Classify, fileName: String): Boolean = runCatching {

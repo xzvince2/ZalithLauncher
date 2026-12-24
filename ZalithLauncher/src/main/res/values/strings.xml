@@ -725,4 +725,8 @@
     <string name="logs_upload">Upload to mclo.gs (anyone with the link can read it)</string>
     <string name="logs_uploaded">Link copied: %s</string>
     <string name="logs_upload_failed">Upload failed: %s</string>
+    <string name="mod_disabled">Disabled</string>
+    <string name="download_installed">Installed</string>
+    <string name="force_close_to_launcher">Back to launcher</string>
+    <string name="force_close_exit">Close launcher</string>
 </resources>
