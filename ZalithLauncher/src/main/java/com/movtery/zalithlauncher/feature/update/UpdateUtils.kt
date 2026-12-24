@@ -76,7 +76,7 @@ class UpdateUtils {
         @JvmStatic
         fun getDownloadUrl(launcherVersion: LauncherVersion): String {
             val archModel = getArchModel()
-            return "https://github.com/xzvince2/ZalithLauncher/releases/download/" +
+            return "https://github.com/xzvince2/ZalithReborn/releases/download/" +
                     "${launcherVersion.versionCode}/ZalithLauncher-${launcherVersion.versionName}" +
                     "${(if (archModel != null) String.format("-%s", archModel) else "")}.apk"
         }
