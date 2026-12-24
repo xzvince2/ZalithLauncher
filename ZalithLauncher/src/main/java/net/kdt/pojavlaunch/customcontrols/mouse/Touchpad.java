@@ -68,7 +68,8 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad {
     }
 
     private void sendMousePosition() {
-        CallbackBridge.sendCursorPos((mMouseX * AllStaticSettings.scaleX), (mMouseY * AllStaticSettings.scaleY));
+        CallbackBridge.sendCursorPos(((mMouseX - AllStaticSettings.offsetX) * AllStaticSettings.scaleX),
+                ((mMouseY - AllStaticSettings.offsetY) * AllStaticSettings.scaleY));
     }
 
     private void updateMousePosition() {

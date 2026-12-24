@@ -89,7 +89,8 @@ public class InGUIEventProcessor implements TouchEventProcessor {
     }
 
     private void sendTouchCoordinates(float x, float y) {
-        CallbackBridge.sendCursorPos( x * AllStaticSettings.scaleX, y * AllStaticSettings.scaleY);
+        CallbackBridge.sendCursorPos( (x - AllStaticSettings.offsetX) * AllStaticSettings.scaleX,
+                (y - AllStaticSettings.offsetY) * AllStaticSettings.scaleY);
     }
 
     private void enableMouse() {
@@ -103,8 +104,8 @@ public class InGUIEventProcessor implements TouchEventProcessor {
     }
 
     private void setGestureStart(MotionEvent event) {
-        mStartX = event.getX() * AllStaticSettings.scaleX;
-        mStartY = event.getY() * AllStaticSettings.scaleY;
+        mStartX = (event.getX() - AllStaticSettings.offsetX) * AllStaticSettings.scaleX;
+        mStartY = (event.getY() - AllStaticSettings.offsetY) * AllStaticSettings.scaleY;
     }
 
     private void resetGesture() {

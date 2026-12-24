@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch;
 
+import android.graphics.Color;
 import static net.kdt.pojavlaunch.MainActivity.touchCharInput;
 import static org.lwjgl.glfw.CallbackBridge.sendMouseButton;
 import static org.lwjgl.glfw.CallbackBridge.windowHeight;
@@ -205,7 +206,7 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
             // Mouse found
             if(CallbackBridge.isGrabbing()) return false;
-            CallbackBridge.sendCursorPos(   e.getX(i) * AllStaticSettings.scaleX, e.getY(i) * AllStaticSettings.scaleY);
+            CallbackBridge.sendCursorPos(   (e.getX(i) - AllStaticSettings.offsetX) * AllStaticSettings.scaleX, (e.getY(i) - AllStaticSettings.offsetY) * AllStaticSettings.scaleY);
             return true; //mouse event handled successfully
         }
         if (mIngameProcessor == null || mInGUIProcessor == null) return true;
@@ -244,8 +245,8 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_HOVER_MOVE:
-                CallbackBridge.mouseX = (event.getX(mouseCursorIndex) * AllStaticSettings.scaleX);
-                CallbackBridge.mouseY = (event.getY(mouseCursorIndex) * AllStaticSettings.scaleY);
+                CallbackBridge.mouseX = ((event.getX(mouseCursorIndex) - AllStaticSettings.offsetX) * AllStaticSettings.scaleX);
+                CallbackBridge.mouseY = ((event.getY(mouseCursorIndex) - AllStaticSettings.offsetY) * AllStaticSettings.scaleY);
                 CallbackBridge.sendCursorPos(CallbackBridge.mouseX, CallbackBridge.mouseY);
                 return true;
             case MotionEvent.ACTION_SCROLL:
@@ -361,11 +362,23 @@ public class MinecraftGLSurface extends View implements GrabListener {
         }
         windowWidth = newWidth;
         windowHeight = newHeight;
-        // The surface fills the view whatever its buffer size is, so touches are mapped per axis
-        AllStaticSettings.scaleX = custom == null ? AllStaticSettings.scaleFactor
-                : (float) newWidth / Tools.currentDisplayMetrics.widthPixels;
-        AllStaticSettings.scaleY = custom == null ? AllStaticSettings.scaleFactor
-                : (float) newHeight / Tools.currentDisplayMetrics.heightPixels;
+        // The part of the screen the picture covers: all of it unless keeping the aspect ratio
+        int screenWidth = Tools.currentDisplayMetrics.widthPixels;
+        int screenHeight = Tools.currentDisplayMetrics.heightPixels;
+        int viewWidth = screenWidth;
+        int viewHeight = screenHeight;
+        boolean bars = custom != null && AllSettings.getKeepAspectRatio().getValue();
+        if (bars) {
+            float fit = Math.min((float) screenWidth / newWidth, (float) screenHeight / newHeight);
+            viewWidth = Math.round(newWidth * fit);
+            viewHeight = Math.round(newHeight * fit);
+        }
+        AllStaticSettings.offsetX = (screenWidth - viewWidth) / 2f;
+        AllStaticSettings.offsetY = (screenHeight - viewHeight) / 2f;
+        // Touches are mapped per axis, as a stretched picture scales them differently
+        AllStaticSettings.scaleX = custom == null ? AllStaticSettings.scaleFactor : (float) newWidth / viewWidth;
+        AllStaticSettings.scaleY = custom == null ? AllStaticSettings.scaleFactor : (float) newHeight / viewHeight;
+        if (mSurface != null) placeSurface(bars, viewWidth, viewHeight);
         if(mSurface == null){
             Logging.w("MGLSurface", "Attempt to refresh size on null surface");
             return;
@@ -384,6 +397,23 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
         CallbackBridge.sendUpdateWindowSize(windowWidth, windowHeight);
         EventBus.getDefault().post(new RefreshHotbarEvent());
+    }
+
+    private void placeSurface(boolean bars, int width, int height) {
+        ViewGroup.LayoutParams params = mSurface.getLayoutParams();
+        if (params == null) return;
+        int wantedWidth = bars ? width : ViewGroup.LayoutParams.MATCH_PARENT;
+        int wantedHeight = bars ? height : ViewGroup.LayoutParams.MATCH_PARENT;
+        mSurface.setTranslationX(AllStaticSettings.offsetX);
+        mSurface.setTranslationY(AllStaticSettings.offsetY);
+        // Only when it changes: laying out again calls back into refreshSize
+        if (params.width != wantedWidth || params.height != wantedHeight) {
+            params.width = wantedWidth;
+            params.height = wantedHeight;
+            mSurface.setLayoutParams(params);
+        }
+        View parent = (View) getParent();
+        if (bars && parent != null) parent.setBackgroundColor(Color.BLACK);
     }
 
     /** Reads "800x600". Returns null if it isn't a usable resolution */

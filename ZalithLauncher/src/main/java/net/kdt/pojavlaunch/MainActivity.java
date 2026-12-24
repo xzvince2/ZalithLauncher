@@ -698,9 +698,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         private void showCustomResolution() {
             String value = AllSettings.getCustomResolution().getValue();
+            int mode = AllSettings.getKeepAspectRatio().getValue()
+                    ? R.string.custom_resolution_bars : R.string.custom_resolution_active;
             binding.customResolution.setText(value.isEmpty()
                     ? getString(R.string.custom_resolution)
-                    : getString(R.string.custom_resolution_active, value));
+                    : getString(mode, value));
         }
 
         private void applyResolution(String value) {
@@ -714,14 +716,20 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             CharSequence[] items = {
                     getString(R.string.custom_resolution_off),
                     presets[0], presets[1], presets[2], presets[3],
-                    getString(R.string.custom_resolution_enter)
+                    getString(R.string.custom_resolution_enter),
+                    getString(AllSettings.getKeepAspectRatio().getValue()
+                            ? R.string.custom_resolution_stretch : R.string.custom_resolution_keep_aspect)
             };
             new AlertDialog.Builder(MainActivity.this, R.style.CustomAlertDialogTheme)
                     .setTitle(R.string.custom_resolution)
                     .setItems(items, (dialog, which) -> {
                         if (which == 0) applyResolution("");
                         else if (which <= presets.length) applyResolution(presets[which - 1]);
-                        else enterResolution();
+                        else if (which == presets.length + 1) enterResolution();
+                        else {
+                            AllSettings.getKeepAspectRatio().put(!AllSettings.getKeepAspectRatio().getValue()).save();
+                            applyResolution(AllSettings.getCustomResolution().getValue());
+                        }
                     })
                     .show();
         }

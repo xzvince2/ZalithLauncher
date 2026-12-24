@@ -735,4 +735,7 @@
     <string name="custom_resolution_off">Off (use the resolution scale)</string>
     <string name="custom_resolution_enter">Enter size…</string>
     <string name="custom_resolution_invalid">Use a size like 800x600</string>
+    <string name="custom_resolution_bars">Custom resolution: %s (black bars)</string>
+    <string name="custom_resolution_keep_aspect">Keep aspect ratio (black bars)</string>
+    <string name="custom_resolution_stretch">Stretch to fill the screen</string>
 </resources>

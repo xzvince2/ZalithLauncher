@@ -20,6 +20,10 @@ class AllStaticSettings {
         @JvmField var scaleX = scaleFactor
         @JvmField var scaleY = scaleFactor
 
+        /** Where the game picture starts on screen, non-zero only with black bars */
+        @JvmField var offsetX = 0f
+        @JvmField var offsetY = 0f
+
         /**
          * 禁用双击交换手中物品 Boolean
          */

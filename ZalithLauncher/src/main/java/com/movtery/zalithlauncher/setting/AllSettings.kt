@@ -19,6 +19,9 @@ class AllSettings {
         /** "800x600", or empty to follow the resolution ratio */
         val customResolution = StringSettingUnit("customResolution", "")
 
+        /** Black bars around a custom resolution instead of stretching it */
+        val keepAspectRatio = BooleanSettingUnit("keepAspectRatio", false)
+
         val renderer = StringSettingUnit("renderer", "opengles2")
 
         @JvmStatic

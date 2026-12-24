@@ -145,7 +145,7 @@ public class HotbarView extends View implements View.OnLayoutChangeListener, Run
         marginLayoutParams.width = mWidth = mcScale(180, AllStaticSettings.scaleX);
         marginLayoutParams.height = height = mcScale(20, AllStaticSettings.scaleY);
         marginLayoutParams.leftMargin = (CallbackBridge.physicalWidth / 2) - (mWidth / 2);
-        marginLayoutParams.topMargin = CallbackBridge.physicalHeight - height;
+        marginLayoutParams.topMargin = CallbackBridge.physicalHeight - height - (int) AllStaticSettings.offsetY;
         setLayoutParams(marginLayoutParams);
     }
 

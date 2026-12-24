@@ -225,7 +225,8 @@ public class Gamepad implements GrabListener, GamepadHandler {
             if(!isGrabbing){
                 CallbackBridge.mouseX = MathUtils.clamp(CallbackBridge.mouseX, 0, CallbackBridge.windowWidth);
                 CallbackBridge.mouseY = MathUtils.clamp(CallbackBridge.mouseY, 0, CallbackBridge.windowHeight);
-                placePointerView((int) (CallbackBridge.mouseX / AllStaticSettings.scaleX), (int) (CallbackBridge.mouseY/ AllStaticSettings.scaleY));
+                placePointerView((int) (CallbackBridge.mouseX / AllStaticSettings.scaleX + AllStaticSettings.offsetX),
+                        (int) (CallbackBridge.mouseY / AllStaticSettings.scaleY + AllStaticSettings.offsetY));
             }
 
             //Send the mouse to the game
