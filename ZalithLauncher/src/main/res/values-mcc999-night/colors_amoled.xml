@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AMOLED theme: LocaleHelper selects these with a made-up mobile country code (999) -->
+<resources>
+    <color name="background_app">#000000</color>
+    <color name="background_app_error">#2A0C0C</color>
+    <color name="background_overlay">#1C1C1C</color>
+    <color name="background_status_bar">#000000</color>
+    <color name="background_menu_top">#000000</color>
+    <color name="button_background">#161616</color>
+    <color name="button_background_selected">#303030</color>
+    <color name="dialog_background">#000000</color>
+    <color name="menu_bar">#222222</color>
+    <color name="menu_overlay">#E6000000</color>
+    <color name="background_item">#E60A0A0A</color>
+    <color name="background_item_selected">#F21E1E1E</color>
+    <color name="background_item_disabled">#E6260F0F</color>
+    <color name="edit_box_fill">#161616</color>
+    <color name="edit_box_fill_selected">#262626</color>
+    <color name="mod_category_fill">#80262626</color>
+    <color name="text_background_fill">#B3161616</color>
+</resources>

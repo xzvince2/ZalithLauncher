@@ -2,6 +2,7 @@ package com.movtery.zalithlauncher.feature.download.install
 
 import android.content.Context
 import android.widget.Toast
+import com.movtery.zalithlauncher.feature.download.enums.Classify
 import com.movtery.zalithlauncher.feature.download.enums.DependencyType
 import com.movtery.zalithlauncher.feature.download.enums.VersionType
 import com.movtery.zalithlauncher.feature.download.item.DependenciesInfoItem
@@ -35,10 +36,13 @@ object DependencyInstaller {
             val queue = ArrayDeque(selected)
             val visited = hashSetOf(parent.projectId)
             val failed = mutableListOf<String>()
+            val installedMods = InstalledFiles.installedKeys(Classify.MOD)
 
             while (queue.isNotEmpty()) {
                 val dependency = queue.removeFirst()
                 if (!visited.add(dependency.projectId)) continue
+                //Required by a dependency, but already there in some version
+                if (dependency !in selected && InstalledFiles.isProjectInstalled(dependency, installedMods)) continue
 
                 runCatching {
                     val best = helper.getVersions(dependency, false)
@@ -57,6 +61,7 @@ object DependencyInstaller {
 
                     val target = File(modsDir, File(best.fileName).name)
                     if (InstalledFiles.find(modsDir, best.fileName) == null) {
+                        InstalledFiles.record(dependency, target.name)
                         helper.installMod(dependency, best, target, target.absolutePath)
                     }
                 }.onFailure { e ->

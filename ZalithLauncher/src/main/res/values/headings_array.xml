@@ -25,12 +25,14 @@
         <item>@string/setting_launcher_theme_system</item>
         <item>@string/setting_launcher_theme_light</item>
         <item>@string/setting_launcher_theme_dark</item>
+        <item>@string/setting_launcher_theme_amoled</item>
     </string-array>
 
     <string-array name="launcher_theme_values">
         <item>system</item>
         <item>light</item>
         <item>dark</item>
+        <item>amoled</item>
     </string-array>
 
     <string-array name="game_menu_location_names">

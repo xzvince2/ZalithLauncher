@@ -40,6 +40,29 @@ class GameSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment
         }
     }
 
+    private var refreshMemory: (() -> Unit)? = null
+    private val memoryTicker = object : Runnable {
+        override fun run() {
+            refreshMemory?.invoke()
+            view?.postDelayed(this, 1000)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        view?.post(memoryTicker)
+    }
+
+    override fun onPause() {
+        view?.removeCallbacks(memoryTicker)
+        super.onPause()
+    }
+
+    override fun onDestroyView() {
+        refreshMemory = null
+        super.onDestroyView()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -166,6 +189,15 @@ class GameSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment
             }
             allocationWrapper.setSeekBarValueTextView()
             updateMemoryInfo(requireContext(), seekBar.progress.toLong())
+        }
+
+        //Free memory changes all the time, so keep the limit current while this page is open
+        refreshMemory = {
+            val seekBar = allocationWrapper.seekbarView
+            //Never below the saved value, or the slider would lower the setting by itself
+            val limit = maxOf(allocationLimit(), AllSettings.ramAllocation.value.getValue())
+            if (seekBar.max != limit) seekBar.max = limit
+            updateMemoryInfo(context, seekBar.progress.toLong())
         }
 
         SwitchSettingsWrapper(

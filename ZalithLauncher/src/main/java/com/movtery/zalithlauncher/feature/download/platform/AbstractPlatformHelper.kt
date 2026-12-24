@@ -66,6 +66,7 @@ abstract class AbstractPlatformHelper(val api: ApiHandler) {
                     customPath(
                         context, version, getModsPath(), infoItem.title,
                         translatedName = mod?.name, taskRunning = isTaskRunning, install = { targetPath, progressKey ->
+                        InstalledFiles.record(infoItem, targetPath.name)
                         installMod(infoItem, version, targetPath, progressKey)
                     })
                 }
@@ -133,6 +134,7 @@ abstract class AbstractPlatformHelper(val api: ApiHandler) {
                     customPath(
                         context, version, getResourcePackPath(), infoItem.title,
                         taskRunning = isTaskRunning, install = { targetPath, progressKey ->
+                        InstalledFiles.record(infoItem, targetPath.name)
                         installResourcePack(infoItem, version, targetPath, progressKey)
                     })
                 }
@@ -147,6 +149,7 @@ abstract class AbstractPlatformHelper(val api: ApiHandler) {
                     customPath(
                         context, version, getShaderPackPath(), infoItem.title,
                         taskRunning = isTaskRunning, install = { targetPath, progressKey ->
+                        InstalledFiles.record(infoItem, targetPath.name)
                         installShaderPack(infoItem, version, targetPath, progressKey)
                     })
                 }

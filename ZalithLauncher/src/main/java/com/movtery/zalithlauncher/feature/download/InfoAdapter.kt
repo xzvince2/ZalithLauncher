@@ -48,6 +48,10 @@ class InfoAdapter(
     private val mViewHolderSet: MutableSet<ViewHolder> = Collections.newSetFromMap(WeakHashMap())
     private var mItems: MutableList<InfoItem> = ArrayList()
 
+    init {
+        InstalledFiles.observe(this)
+    }
+
     override fun onCreateViewHolder(viewGroup: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val layoutInflater = LayoutInflater.from(viewGroup.context)
         val view: View
@@ -123,9 +127,9 @@ class InfoAdapter(
                 quickDownload.setOnClickListener { QuickInstaller.install(mContext, item) }
 
                 installedTextview.visibility = View.GONE
-                if (item.classify == Classify.MOD) {
+                if (item.classify != Classify.MODPACK && item.classify != Classify.WORLD) {
                     TaskExecutors.getDefault().execute {
-                        val installed = InstalledFiles.matches(InstalledFiles.installedModNames(), item.title)
+                        val installed = InstalledFiles.isProjectInstalled(item, InstalledFiles.installedKeys(item.classify))
                         TaskExecutors.runInUIThread {
                             // The row may show another project by now
                             if (installed && this@ViewHolder.item === item) installedTextview.visibility = View.VISIBLE

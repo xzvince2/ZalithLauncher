@@ -1,5 +1,7 @@
 package com.movtery.zalithlauncher.ui.dialog
 
+import com.movtery.zalithlauncher.setting.AllSettings
+import android.graphics.Color
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Typeface
@@ -138,6 +140,7 @@ class TextEditorDialog(context: Context, private val file: File) : Dialog(contex
     }
 
     private fun applyTheme(useDark: Boolean) {
+        val amoled = AllSettings.launcherTheme.getValue() == "amoled"
         dark = useDark
         preferences.edit().putBoolean(KEY_DARK, useDark).apply()
 
@@ -148,9 +151,14 @@ class TextEditorDialog(context: Context, private val file: File) : Dialog(contex
             setColor(EditorColorScheme.KEYWORD, color(useDark, 0xffcc7832, 0xff0000ff))
             setColor(EditorColorScheme.COMMENT, color(useDark, 0xff808080, 0xff008000))
             setColor(EditorColorScheme.OPERATOR, color(useDark, 0xffd4d4d4, 0xff222222))
+            if (useDark && amoled) {
+                setColor(EditorColorScheme.WHOLE_BACKGROUND, Color.BLACK)
+                setColor(EditorColorScheme.LINE_NUMBER_BACKGROUND, Color.BLACK)
+                setColor(EditorColorScheme.CURRENT_LINE, 0xff161616.toInt())
+            }
         }
 
-        val background = color(useDark, 0xff1e1e1e, 0xfff3f3f3)
+        val background = color(useDark, if (amoled) 0xff000000 else 0xff1e1e1e, 0xfff3f3f3)
         val foreground = color(useDark, 0xffffffff, 0xff000000)
         root.setBackgroundColor(background)
         listOf(toolbar, searchBar).forEach { bar ->

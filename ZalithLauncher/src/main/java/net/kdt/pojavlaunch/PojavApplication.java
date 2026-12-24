@@ -92,6 +92,7 @@ public class PojavApplication extends Application {
 					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 					break;
 				case "dark" :
+				case "amoled" :
 					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 					break;
 			}

@@ -45,6 +45,7 @@ class InstallHelper {
                         )
                         null
                     }
+                    InstalledFiles.notifyChanged()
                 } finally {
                     listener?.onEnded(targetFile)
                     ProgressLayout.clearProgress(progressKey)

@@ -1,6 +1,10 @@
 package com.movtery.zalithlauncher.feature.download;
 
 import android.view.View;
+import android.graphics.Color;
+import com.movtery.zalithlauncher.feature.download.enums.Classify;
+import com.movtery.zalithlauncher.feature.download.install.InstalledFiles;
+import com.movtery.zalithlauncher.task.TaskExecutors;
 import com.movtery.zalithlauncher.feature.download.enums.DependencyType;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -53,6 +57,7 @@ public class ModDependenciesAdapter extends RecyclerView.Adapter<ModDependencies
     private final List<DependenciesInfoItem> mData;
     private SetOnClickListener onClickListener;
     private final Set<String> mChecked = new HashSet<>();
+    private final Set<String> mInstalled = new HashSet<>();
 
     public ModDependenciesAdapter(InfoItem item, List<DependenciesInfoItem> mData) {
         this.mInfoItem = item;
@@ -60,6 +65,24 @@ public class ModDependenciesAdapter extends RecyclerView.Adapter<ModDependencies
         for (DependenciesInfoItem data : mData) {
             if (data.getDependencyType() == DependencyType.REQUIRED) mChecked.add(data.getProjectId());
         }
+        untickInstalled();
+    }
+
+    /** Dependencies already in the instance start unticked */
+    @SuppressLint("NotifyDataSetChanged")
+    private void untickInstalled() {
+        TaskExecutors.getDefault().execute(() -> {
+            Set<String> keys = InstalledFiles.INSTANCE.installedKeys(Classify.MOD);
+            List<String> installed = new ArrayList<>();
+            for (DependenciesInfoItem data : mData) {
+                if (InstalledFiles.INSTANCE.isProjectInstalled(data, keys)) installed.add(data.getProjectId());
+            }
+            TaskExecutors.runInUIThread(() -> {
+                mInstalled.addAll(installed);
+                mChecked.removeAll(installed);
+                notifyDataSetChanged();
+            });
+        });
     }
 
     public List<DependenciesInfoItem> getCheckedItems() {
@@ -169,6 +192,13 @@ public class ModDependenciesAdapter extends RecyclerView.Adapter<ModDependencies
                             )
                     )
             );
+
+            if (mInstalled.contains(infoItem.getProjectId())) {
+                TextView installedTag = getTagTextView(context, R.string.download_info_dependencies, "");
+                installedTag.setText(R.string.download_installed);
+                installedTag.setTextColor(Color.rgb(76, 175, 80));
+                binding.tagsLayout.addView(installedTag);
+            }
 
             StringJoiner modloaderSJ = new StringJoiner(", ");
             for (ModLoader modloader : infoItem.getModloaders()) {

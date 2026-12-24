@@ -16,7 +16,7 @@ import java.util.zip.ZipFile
 
 /** Reads a mod's own name and icon from its jar, for the file list */
 object ModFileInfo {
-    private class Info(val name: String?, val icon: Bitmap?)
+    private class Info(val name: String?, val icon: Bitmap?, val id: String? = null)
 
     private val cache = LruCache<String, Info>(200)
     private val executor = Executors.newFixedThreadPool(2)
@@ -63,11 +63,15 @@ object ModFileInfo {
     }
 
     /** The name the mod gives itself. Reads the jar, so call off the main thread */
-    fun modName(file: File): String? {
+    fun modName(file: File): String? = info(file)?.name
+
+    /** The mod's name and id. Reads the jar, so call off the main thread */
+    fun modKeys(file: File): List<String> = info(file)?.let { listOfNotNull(it.name, it.id) } ?: emptyList()
+
+    private fun info(file: File): Info? {
         if (!isMod(file)) return null
         val key = "${file.absolutePath}:${file.lastModified()}"
-        val info = cache.get(key) ?: runCatching { read(file) }.getOrDefault(Info(null, null)).also { cache.put(key, it) }
-        return info.name
+        return cache.get(key) ?: runCatching { read(file) }.getOrDefault(Info(null, null)).also { cache.put(key, it) }
     }
 
     private fun isMod(file: File) =
@@ -78,6 +82,7 @@ object ModFileInfo {
 
         var name: String? = null
         var icon: String? = null
+        var id: String? = null
         val fabric = text("fabric.mod.json")
         val quilt = text("quilt.mod.json")
         val toml = text("META-INF/neoforge.mods.toml") ?: text("META-INF/mods.toml")
@@ -85,18 +90,24 @@ object ModFileInfo {
         when {
             fabric != null -> JSONObject(fabric).let {
                 name = it.optString("name")
+                id = it.optString("id")
                 icon = iconPath(it.opt("icon"))
             }
-            quilt != null -> JSONObject(quilt).optJSONObject("quilt_loader")?.optJSONObject("metadata")?.let {
-                name = it.optString("name")
-                icon = iconPath(it.opt("icon"))
+            quilt != null -> JSONObject(quilt).optJSONObject("quilt_loader")?.let { loader ->
+                id = loader.optString("id")
+                loader.optJSONObject("metadata")?.let {
+                    name = it.optString("name")
+                    icon = iconPath(it.opt("icon"))
+                }
             }
             toml != null -> {
                 name = tomlValue(toml, "displayName")
+                id = tomlValue(toml, "modId")
                 icon = tomlValue(toml, "logoFile")
             }
             legacy != null -> {
                 name = jsonString(legacy, "name")
+                id = jsonString(legacy, "modid")
                 icon = jsonString(legacy, "logoFile")
             }
         }
@@ -105,7 +116,7 @@ object ModFileInfo {
             // Skip absurdly large images rather than decoding them
             ?.takeIf { it.size in 1..2_000_000 }
             ?.let { jar.getInputStream(it).use { stream -> BitmapFactory.decodeStream(stream) } }
-        Info(name?.takeIf { it.isNotBlank() }, bitmap)
+        Info(name?.takeIf { it.isNotBlank() }, bitmap, id?.takeIf { it.isNotBlank() })
     }
 
     /** "icon" is a path, or an object of sizes to paths */
