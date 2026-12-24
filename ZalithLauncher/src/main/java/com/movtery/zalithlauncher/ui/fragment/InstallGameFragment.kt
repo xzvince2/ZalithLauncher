@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.movtery.anim.AnimPlayer
 import com.movtery.anim.animations.Animations
@@ -46,9 +47,12 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
     companion object {
         const val TAG = "InstallGameFragment"
         const val BUNDLE_MC_VERSION = "bundle_mc_version"
+        /** Name of the instance whose version or loader is being changed */
+        const val BUNDLE_MODIFY = "bundle_modify"
     }
     private lateinit var binding: FragmentInstallGameBinding
     private lateinit var mcVersion: String
+    private val modifyName: String? get() = arguments?.getString(BUNDLE_MODIFY)
     private val addonMap: MutableMap<Addon, Pair<String, InstallTask>> = EnumMap(Addon::class.java)
 
     override fun onCreateView(
@@ -70,7 +74,8 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
         mcVersion = arguments?.getString(BUNDLE_MC_VERSION) ?: throw IllegalArgumentException("The Minecraft version is not passed")
 
         binding.apply {
-            nameEdit.setText(mcVersion)
+            nameEdit.setText(modifyName ?: mcVersion)
+            nameEdit.isEnabled = modifyName == null
 
             val clickListener = this@InstallGameFragment
             optifineLayout.setOnClickListener(clickListener)
@@ -116,7 +121,7 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
                 .firstOrNull { it != Addon.OPTIFINE || addonMap.size == 1 }
                 ?.addonName.orEmpty()
 
-            nameEdit.setText("$mcVersion $loaderName".trim())
+            nameEdit.setText(modifyName ?: "$mcVersion $loaderName".trim())
         }
     }
 
@@ -222,6 +227,11 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
                         return
                     }
 
+                    modifyName?.let {
+                        modify(it)
+                        return
+                    }
+
                     if (VersionsManager.isVersionExists(string, true)) {
                         nameEdit.error = getString(R.string.version_install_exists)
                         return
@@ -254,11 +264,46 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
         }
     }
 
-    private fun organizeInstallationTasks(customVersionName: String): Map<Addon, InstallTaskItem> {
+    /** Installs over an existing instance. Saves, mods and settings stay where they are */
+    private fun modify(name: String) {
+        val activity = requireActivity()
+        val version = VersionsManager.getVersions().firstOrNull { it.getVersionName() == name } ?: return
+        val old = version.getVersionInfo()
+        //A vanilla folder is what modded instances are built on, so it must keep its version
+        val isVanillaBase = old != null && old.loaderInfo.isNullOrEmpty() && old.minecraftVersion == name
+        if (isVanillaBase || (addonMap.isNotEmpty() && name.equals(mcVersion, true))) {
+            Toast.makeText(activity, R.string.version_modify_rename_first, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        TipDialog.Builder(activity)
+            .setTitle(R.string.generic_warning)
+            .setMessage(R.string.version_modify_warning)
+            .setWarning()
+            .setConfirmClickListener {
+                runCatching {
+                    val folder = version.getVersionPath()
+                    val zalithFolder = VersionsManager.getZalithVersionPath(folder)
+                    val json = File(folder, "$name.json")
+                    if (json.exists()) FileUtils.copyFile(json, File(zalithFolder, "$name.json.bak"))
+                    //Both belong to the old version and are made again
+                    FileUtils.deleteQuietly(File(folder, "$name.jar"))
+                    FileUtils.deleteQuietly(File(zalithFolder, "VersionInfo.json"))
+
+                    val modsDir = File(version.getGameDir(), "mods")
+                    EventBus.getDefault().post(InstallGameEvent(mcVersion, name, organizeInstallationTasks(name, modsDir)))
+                    Tools.backToMainMenu(activity)
+                }.onFailure { Tools.showErrorRemote(it) }
+            }
+            .showDialog()
+    }
+
+    private fun organizeInstallationTasks(customVersionName: String, modsDir: File? = null): Map<Addon, InstallTaskItem> {
         val mapSize = addonMap.size
         val taskMap: MutableMap<Addon, InstallTaskItem> = EnumMap(Addon::class.java)
 
         fun getModPath(): File {
+            modsDir?.let { return it }
             return if (AllSettings.versionIsolation.getValue()) //启用了版本隔离
                 File(
                     ProfilePathHome.getGameHome(),

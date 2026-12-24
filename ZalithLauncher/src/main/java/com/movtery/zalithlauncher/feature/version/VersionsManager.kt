@@ -121,7 +121,8 @@ object VersionsManager {
                 isVersion = true
                 val versionInfoFile = File(getZalithVersionPath(versionFile), "VersionInfo.json")
                 if (refreshVersionInfo) FileUtils.deleteQuietly(versionInfoFile)
-                if (!versionInfoFile.exists()) {
+                //Also read again when the version was reinstalled over
+                if (!versionInfoFile.exists() || jsonFile.lastModified() > versionInfoFile.lastModified()) {
                     VersionInfoUtils.parseJson(jsonFile)?.save(versionFile)
                 }
             }

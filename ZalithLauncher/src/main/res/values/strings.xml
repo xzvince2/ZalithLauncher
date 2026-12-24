@@ -750,4 +750,7 @@
     <string name="version_manager_export">Export modpack</string>
     <string name="version_manager_export_done">Exported: %1$d files linked, %2$d bundled</string>
     <string name="version_manager_export_offline">Could not reach the platform, so mods are bundled inside the pack</string>
+    <string name="version_manager_modify">Change version or loader</string>
+    <string name="version_modify_warning">Change this instance? Worlds, mods and settings are kept, but mods made for the old version may not work, and worlds opened in a different version can be damaged. Back up your worlds first.</string>
+    <string name="version_modify_rename_first">This folder is named after its Minecraft version and other instances may depend on it. Copy the instance under another name first.</string>
 </resources>

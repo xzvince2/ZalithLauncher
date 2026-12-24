@@ -92,6 +92,7 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
             versionCopy.setOnClickListener(fragment)
             versionDelete.setOnClickListener(fragment)
             versionExport.setOnClickListener(fragment)
+            versionModify.setOnClickListener(fragment)
         }
     }
 
@@ -142,6 +143,10 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
                 }
                 versionCopy -> VersionsManager.openCopyDialog(activity, version)
                 versionExport -> openExportDialog(version)
+                versionModify -> ZHTools.swapFragmentWithAnim(
+                    this@VersionManagerFragment, VersionSelectorFragment::class.java, VersionSelectorFragment.TAG,
+                    Bundle().apply { putString(InstallGameFragment.BUNDLE_MODIFY, version.getVersionName()) }
+                )
                 versionDelete -> {
                     TipDialog.Builder(activity)
                         .setTitle(R.string.generic_warning)

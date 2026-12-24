@@ -48,7 +48,10 @@ class GameInstaller(
                                 val vanillaJsonFile = File(vanillaVersionFolder, "${vanillaVersionFolder.name}.json")
                                 if (vanillaJsonFile.exists() && vanillaJsonFile.isFile) {
                                     //如果原版的.json文件存在，则直接复制过来用
-                                    FileUtils.copyFile(vanillaJsonFile, File(targetVersionFolder, "$customVersionName.json"))
+                                    val target = File(targetVersionFolder, "$customVersionName.json")
+                                    FileUtils.copyFile(vanillaJsonFile, target)
+                                    //The copy keeps the old date, which would hide the change
+                                    target.setLastModified(System.currentTimeMillis())
                                 }
                             }
                             //ModLoader任务为空，接下来的无意义ModLoader任务将彻底跳过！

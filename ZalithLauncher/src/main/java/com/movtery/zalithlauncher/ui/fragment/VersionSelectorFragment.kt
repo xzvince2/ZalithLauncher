@@ -71,6 +71,7 @@ class VersionSelectorFragment : FragmentWithAnim(R.layout.fragment_version) {
                     } else {
                         val bundle = Bundle()
                         bundle.putString(InstallGameFragment.BUNDLE_MC_VERSION, version)
+                        bundle.putString(InstallGameFragment.BUNDLE_MODIFY, arguments?.getString(InstallGameFragment.BUNDLE_MODIFY))
                         ZHTools.swapFragmentWithAnim(this@VersionSelectorFragment, InstallGameFragment::class.java, InstallGameFragment.TAG, bundle)
                     }
                 }
