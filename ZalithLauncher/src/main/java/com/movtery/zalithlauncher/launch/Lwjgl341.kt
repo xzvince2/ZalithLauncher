@@ -16,6 +16,10 @@ object Lwjgl341 {
     private val dir get() = File(PathManager.DIR_CACHE, "lwjgl-3.4.1")
     val nativesDir get() = File(dir, "natives")
 
+    /** Set while building the launch arguments, read when the renderer's environment is applied */
+    var isCleanroom = false
+        private set
+
     fun isRequired(version: JMinecraftVersionList.Version): Boolean =
         version.libraries?.any { it.name.startsWith("org.lwjgl:lwjgl-sdl:") } == true
 
@@ -43,7 +47,8 @@ object Lwjgl341 {
      */
     fun overrides(version: JMinecraftVersionList.Version): String {
         val libraries = version.libraries ?: return ""
-        if (libraries.none { it.name.startsWith("com.cleanroommc:") }) return ""
+        isCleanroom = libraries.any { it.name.startsWith("com.cleanroommc:") }
+        if (!isCleanroom) return ""
         val version3 = libraries.map { it.name.split(":") }
             .firstOrNull { it.size == 3 && it[0] == "org.lwjgl" && it[1] == "lwjgl-opengl" }
             ?.get(2) ?: return ""

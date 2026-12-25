@@ -256,6 +256,12 @@ public final class JREUtils {
 
         envMap.putAll(currentRenderer.getRendererEnv().getValue());
 
+        // Cleanroom draws its loading screen with vertex shader storage blocks once it sees OpenGL 4.6,
+        // which Mali GPUs don't have: report one step lower so it skips that
+        if (envMap.containsKey("MESA_GL_VERSION_OVERRIDE") && com.movtery.zalithlauncher.launch.Lwjgl341.INSTANCE.isCleanroom()) {
+            envMap.put("MESA_GL_VERSION_OVERRIDE", "4.5COMPAT");
+        }
+
         String eglName = currentRenderer.getRendererEGL();
         if (eglName != null) envMap.put("POJAVEXEC_EGL", eglName);
 
