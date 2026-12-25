@@ -33,7 +33,7 @@ class LaunchArgs(
         argsList.addAll(getJavaArgs())
         argsList.addAll(getMinecraftJVMArgs())
         val lwjglClassPath = if (Lwjgl341.isRequired(versionInfo)) {
-            val classPath = Lwjgl341.prepare()
+            val classPath = Lwjgl341.overrides(versionInfo) + Lwjgl341.prepare()
             val natives = Lwjgl341.nativesDir.absolutePath
             argsList.add("-Dorg.lwjgl.librarypath=$natives")
             argsList.add("-Dorg.lwjgl.spvc.libname=spirv-cross-c-shared")

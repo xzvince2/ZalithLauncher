@@ -30,11 +30,18 @@ static void *(*real_create_window)(const char *, int, int, uint64_t);
 static void *(*real_create_window_props)(uint32_t);
 static bool (*real_gl_set_attribute)(int, int);
 static bool (*real_gl_get_attribute)(int, int *);
-static int wanted_major, wanted_minor = -1;
+static int wanted_major, wanted_minor = -1, wanted_profile;
 
-static bool use_gles(void) {
+// Renderers reached through EGL, whose library SDL has to be pointed at
+static bool use_renderer_egl(void) {
     const char *renderer = getenv("POJAV_RENDERER");
     return renderer != NULL && strncmp(renderer, "opengles", 8) == 0;
+}
+
+// Among those, "desktopgl" ones (Kopper Zink) provide real desktop OpenGL
+static bool use_gles(void) {
+    const char *renderer = getenv("POJAV_RENDERER");
+    return use_renderer_egl() && strstr(renderer, "desktopgl") == NULL;
 }
 
 // The game reads the version back, so report what it asked for
@@ -60,6 +67,7 @@ static int gles_version(void) {
 }
 
 static bool proxy_gl_set_attribute(int attr, int value) {
+    if (attr == 20) wanted_profile = value;
     if (use_gles()) {
         if (attr == 17) wanted_major = value;
         if (attr == 18) wanted_minor = value;
@@ -101,7 +109,7 @@ static bool (*real_gl_load_library)(const char *);
 static void *(*real_gl_get_proc_address)(const char *);
 
 static bool proxy_gl_load_library(const char *path) {
-    if (use_gles() && renderer_path() != NULL) {
+    if (use_renderer_egl() && renderer_path() != NULL) {
         void *sdl = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
         if (sdl != NULL) set_renderer_hints(sdl);
         path = renderer_path();
@@ -111,7 +119,7 @@ static bool proxy_gl_load_library(const char *path) {
 
 // The game must get the renderer's OpenGL functions, not the system's OpenGL ES ones
 static void *proxy_gl_get_proc_address(const char *name) {
-    if (use_gles() && name != NULL && renderer_path() != NULL && renderer_handle != NULL) {
+    if (use_renderer_egl() && name != NULL && renderer_path() != NULL && renderer_handle != NULL) {
         void *function = dlsym(renderer_handle, name);
         if (function != NULL) return function;
     }
@@ -132,13 +140,16 @@ static bool proxy_gl_swap_window(void *window) {
 }
 
 static void prepare_gles_window(void) {
-    if (!use_gles()) return;
+    if (!use_renderer_egl()) return;
     void *sdl = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
     if (sdl == NULL) return;
     bool (*set_attribute)(int, int) = real_gl_set_attribute;
     if (set_attribute == NULL) set_attribute = dlsym(sdl, "SDL_GL_SetAttribute");
     set_renderer_hints(sdl);
-    if (set_attribute != NULL) {
+    if (set_attribute != NULL && !use_gles()) {
+        // Android's SDL asks for OpenGL ES unless told otherwise
+        if (wanted_profile == 0) set_attribute(20, 2); // compatibility profile
+    } else if (set_attribute != NULL) {
         set_attribute(20, 4);
         set_attribute(17, gles_version());
         set_attribute(18, 0);
