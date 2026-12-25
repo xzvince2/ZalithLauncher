@@ -6,6 +6,8 @@ import com.movtery.zalithlauncher.feature.customprofilepath.ProfilePathHome
 import com.movtery.zalithlauncher.utils.path.PathManager
 import net.kdt.pojavlaunch.Architecture
 import net.kdt.pojavlaunch.JMinecraftVersionList
+import net.kdt.pojavlaunch.Logger
+import net.kdt.pojavlaunch.utils.DownloadUtils
 import java.io.File
 
 /** LWJGL 3.4.1 component, used only by versions that need SDL (26.3+) */
@@ -42,11 +44,21 @@ object Lwjgl341 {
     fun overrides(version: JMinecraftVersionList.Version): String {
         val libraries = version.libraries ?: return ""
         if (libraries.none { it.name.startsWith("com.cleanroommc:") }) return ""
-        return libraries.map { it.name.split(":") }
-            .filter { it.size == 3 && it[0] == "org.lwjgl" && it[1] == "lwjgl-opengl" }
-            .map { File(ProfilePathHome.getLibrariesHome(), "org/lwjgl/lwjgl-opengl/${it[2]}/lwjgl-opengl-${it[2]}.jar") }
-            .firstOrNull { it.exists() }
-            ?.let { "${it.absolutePath}:" } ?: ""
+        val version3 = libraries.map { it.name.split(":") }
+            .firstOrNull { it.size == 3 && it[0] == "org.lwjgl" && it[1] == "lwjgl-opengl" }
+            ?.get(2) ?: return ""
+        val path = "org/lwjgl/lwjgl-opengl/$version3/lwjgl-opengl-$version3.jar"
+        val jar = File(ProfilePathHome.getLibrariesHome(), path)
+        if (!jar.exists()) {
+            runCatching {
+                jar.parentFile?.mkdirs()
+                val temp = File("${jar.absolutePath}.tmp")
+                DownloadUtils.downloadFile("https://repo1.maven.org/maven2/$path", temp)
+                temp.renameTo(jar)
+            }.onFailure { Logger.appendToLog("Info: Could not download the OpenGL module: $it") }
+        }
+        Logger.appendToLog("Info: Cleanroom OpenGL module: ${jar.absolutePath} (present: ${jar.exists()})")
+        return if (jar.exists()) "${jar.absolutePath}:" else ""
     }
 
     /** Copies the files (not the subdirectories) of an assets directory */
