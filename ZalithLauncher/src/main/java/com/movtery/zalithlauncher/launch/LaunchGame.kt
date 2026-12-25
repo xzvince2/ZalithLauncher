@@ -135,7 +135,15 @@ class LaunchGame {
 
             val customArgs = minecraftVersion.getJavaArgs().takeIf { it.isNotBlank() } ?: ""
 
-            val javaRuntime = getRuntime(activity, minecraftVersion, version.javaVersion?.majorVersion ?: 8)
+            //Cleanroom runs 1.12.2 on a much newer Java than the version it inherits from asks for
+            val libraryNames = version.libraries?.map { it.name } ?: emptyList()
+            val targetJava = when {
+                libraryNames.none { it.startsWith("com.cleanroommc:") } -> version.javaVersion?.majorVersion ?: 8
+                libraryNames.any { it.startsWith("org.lwjgl:lwjgl-sdl:") } -> 25
+                else -> 21
+            }
+
+            val javaRuntime = getRuntime(activity, minecraftVersion, targetJava)
 
             printLauncherInfo(
                 minecraftVersion,
