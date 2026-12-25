@@ -84,6 +84,11 @@ class VersionInfoUtils {
                 }
             }
 
+            //Cleanroom stands alone and only exists for 1.12.2
+            if (json.getAsJsonArray("libraries")?.any { it.asJsonObject["name"].asString.startsWith("com.cleanroommc:cleanroom:") } == true) {
+                return "1.12.2"
+            }
+
             //从minecraft库中获取
             json.getAsJsonArray("libraries")?.forEach { lib ->
                 val (group, artifact, version) = lib.asJsonObject["name"].asString.split(":").let {
@@ -132,6 +137,9 @@ class VersionInfoUtils {
                         }
                         return VersionInfo.LoaderInfo("Forge", forgeVersion)
                     }
+
+                    group == "com.cleanroommc" && artifact == "cleanroom" ->
+                        return VersionInfo.LoaderInfo("Cleanroom", version)
 
                     //NeoForge
                     group == "net.neoforged.fancymodloader" && artifact == "loader" -> {

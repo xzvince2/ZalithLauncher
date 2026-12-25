@@ -1,5 +1,7 @@
 package net.kdt.pojavlaunch;
 
+import com.movtery.zalithlauncher.task.TaskExecutors;
+import com.movtery.zalithlauncher.feature.version.install.CleanroomInstaller;
 import static android.os.Build.VERSION.SDK_INT;
 import static android.os.Build.VERSION_CODES.P;
 import static com.movtery.zalithlauncher.setting.AllStaticSettings.notchSize;
@@ -745,6 +747,14 @@ public final class Tools {
      * from ACTION_OPEN_DOCUMENT
      */
     public static void launchModInstaller(Activity activity, @NonNull Uri uri){
+        Task.runTask(() -> CleanroomInstaller.tryInstall(activity.getApplicationContext(), uri))
+                .ended(TaskExecutors.getAndroidUI(), handled -> {
+                    if (handled == null || !handled) runModInstaller(activity, uri);
+                })
+                .execute();
+    }
+
+    private static void runModInstaller(Activity activity, @NonNull Uri uri){
         Intent intent = new Intent(activity, JavaGUILauncherActivity.class);
         intent.putExtra("modUri", uri);
         SelectRuntimeUtils.selectRuntime(activity, null, jreName -> {

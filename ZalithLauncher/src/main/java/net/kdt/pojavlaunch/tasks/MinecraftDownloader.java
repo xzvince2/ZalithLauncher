@@ -346,6 +346,8 @@ public class MinecraftDownloader {
                     continue;
                 }
             }
+            // An empty url marks a file the loader's installer unpacks itself, such as Cleanroom
+            if(url != null && url.isEmpty()) continue;
             if(url == null) {
                 url = (dependentLibrary.url == null
                         ? "https://libraries.minecraft.net/"
