@@ -50,7 +50,7 @@ configure<StringFogExtension> {
 
 android {
     namespace = nameId
-    compileSdk = 34
+    compileSdk = 35
 
     signingConfigs {
         create("releaseBuild") {
@@ -269,7 +269,7 @@ dependencies {
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.commonmark:commonmark:0.19.0")
-    implementation("com.google.android.material:material:1.12.0")
+    implementation("com.google.android.material:material:1.14.0")
     implementation("com.google.android.flexbox:flexbox:3.0.0")
 
     implementation("com.getkeepsafe.taptargetview:taptargetview:1.14.0")
