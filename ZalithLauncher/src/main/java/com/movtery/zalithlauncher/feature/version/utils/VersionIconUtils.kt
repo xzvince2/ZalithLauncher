@@ -74,6 +74,7 @@ class VersionIconUtils(
             "forge" -> R.drawable.ic_anvil
             "quilt" -> R.drawable.ic_quilt
             "neoforge" -> R.drawable.ic_neoforge
+            "cleanroom" -> R.drawable.ic_cleanroom
             "optifine" -> R.drawable.ic_optifine
             "liteloader" -> R.drawable.ic_chicken_old
             else -> null

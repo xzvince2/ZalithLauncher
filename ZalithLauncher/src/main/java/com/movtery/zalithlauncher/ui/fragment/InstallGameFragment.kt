@@ -26,6 +26,7 @@ import com.movtery.zalithlauncher.feature.version.install.InstallTaskItem
 import com.movtery.zalithlauncher.feature.version.VersionsManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
+import com.movtery.zalithlauncher.ui.fragment.download.addon.DownloadCleanroomFragment
 import com.movtery.zalithlauncher.ui.fragment.download.addon.DownloadFabricApiFragment
 import com.movtery.zalithlauncher.ui.fragment.download.addon.DownloadFabricFragment
 import com.movtery.zalithlauncher.ui.fragment.download.addon.DownloadForgeFragment
@@ -84,6 +85,10 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
             forgeDelete.setOnClickListener(clickListener)
             neoforgeLayout.setOnClickListener(clickListener)
             neoforgeDelete.setOnClickListener(clickListener)
+            //Cleanroom only exists for 1.12.2
+            cleanroomLayout.visibility = if (mcVersion == "1.12.2") View.VISIBLE else View.GONE
+            cleanroomLayout.setOnClickListener(clickListener)
+            cleanroomDelete.setOnClickListener(clickListener)
             fabricLayout.setOnClickListener(clickListener)
             fabricDelete.setOnClickListener(clickListener)
             fabricApiLayout.setOnClickListener(clickListener)
@@ -112,6 +117,7 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
             checkIncompatible(Addon.OPTIFINE, optifineLayout, optifineVersion, optifineInstall, optifineDelete, addonMap.size > 1)
             checkIncompatible(Addon.FORGE, forgeLayout, forgeVersion, forgeInstall, forgeDelete)
             checkIncompatible(Addon.NEOFORGE, neoforgeLayout, neoforgeVersion, neoforgeInstall, neoforgeDelete)
+            checkIncompatible(Addon.CLEANROOM, cleanroomLayout, cleanroomVersion, cleanroomInstall, cleanroomDelete)
             checkIncompatible(Addon.FABRIC, fabricLayout, fabricVersion, fabricInstall, fabricDelete)
             checkIncompatible(Addon.FABRIC_API, fabricApiLayout, fabricApiVersion, fabricApiInstall, fabricApiDelete, true)
             checkIncompatible(Addon.QUILT, quiltLayout, quiltVersion, quiltInstall, quiltDelete)
@@ -203,6 +209,7 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
                 optifineLayout -> swapFragment(DownloadOptiFineFragment::class.java, DownloadOptiFineFragment.TAG)
                 forgeLayout -> swapFragment(DownloadForgeFragment::class.java, DownloadForgeFragment.TAG)
                 neoforgeLayout -> swapFragment(DownloadNeoForgeFragment::class.java, DownloadNeoForgeFragment.TAG)
+                cleanroomLayout -> swapFragment(DownloadCleanroomFragment::class.java, DownloadCleanroomFragment.TAG)
                 fabricLayout -> swapFragment(DownloadFabricFragment::class.java, DownloadFabricFragment.TAG)
                 fabricApiLayout -> swapFragment(DownloadFabricApiFragment::class.java, DownloadFabricApiFragment.TAG)
                 quiltLayout -> swapFragment(DownloadQuiltFragment::class.java, DownloadQuiltFragment.TAG)
@@ -211,6 +218,7 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
                 optifineDelete -> removeAddon(Addon.OPTIFINE)
                 forgeDelete -> removeAddon(Addon.FORGE)
                 neoforgeDelete -> removeAddon(Addon.NEOFORGE)
+                cleanroomDelete -> removeAddon(Addon.CLEANROOM)
                 fabricDelete -> removeAddon(Addon.FABRIC)
                 fabricApiDelete -> removeAddon(Addon.FABRIC_API)
                 quiltDelete -> removeAddon(Addon.QUILT)
@@ -342,6 +350,8 @@ class InstallGameFragment : FragmentWithAnim(R.layout.fragment_install_game), Vi
                         }
                     }
                 }
+                //The task installs everything by itself
+                Addon.CLEANROOM -> taskMap[addon] = InstallTaskItem(taskPair.first, false, taskPair.second, null)
                 Addon.FABRIC -> {
                     taskMap[addon] = InstallTaskItem(taskPair.first, false, taskPair.second) {  activity, file ->
                         installInGUITask(activity, addon.addonName, taskPair.first) { intent, argUtils ->

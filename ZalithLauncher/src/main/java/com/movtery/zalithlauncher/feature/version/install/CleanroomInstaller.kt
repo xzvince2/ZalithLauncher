@@ -44,13 +44,22 @@ object CleanroomInstaller {
         }
     }
 
-    private fun install(zip: ZipFile): String? {
+    /** Installs a downloaded installer as the version [name]. Blocking */
+    fun install(installer: File, name: String) {
+        ZipFile(installer).use { zip ->
+            requireNotNull(install(zip, name)) { "Not a supported Cleanroom installer" }
+        }
+    }
+
+    private fun install(zip: ZipFile, name: String? = null): String? {
         fun text(entry: String) = zip.getEntry(entry)?.let { zip.getInputStream(it).reader().readText() }
 
         val profile = text("install_profile.json")?.let { JsonParser.parseString(it).asJsonObject } ?: return null
         if (!profile.has("cleanroomVersion")) return null
         val json = text("version.json") ?: return null
-        val id = JsonParser.parseString(json).asJsonObject.get("id").asString
+        val versionJson = JsonParser.parseString(json).asJsonObject
+        val id = name ?: versionJson.get("id").asString
+        versionJson.addProperty("id", id)
         require(!id.contains('/') && !id.contains("..")) { "Bad version id: $id" }
 
         val libraries = File(ProfilePathHome.getLibrariesHome()).canonicalFile
@@ -65,7 +74,7 @@ object CleanroomInstaller {
 
         val folder = File(ProfilePathHome.getVersionsHome(), id)
         folder.mkdirs()
-        File(folder, "$id.json").writeText(json)
+        File(folder, "$id.json").writeText(versionJson.toString())
         return id
     }
 }
