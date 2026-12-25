@@ -597,6 +597,16 @@ JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeNotifyLaunch
     return result;
 }
 
+// For SDL entry points whose Java bindings don't notify the launcher themselves
+__attribute__((visibility("default"))) void notifySdlStart(void) {
+    JNIEnv* dalvikEnv = NULL;
+    (*pojav_environ->dalvikJavaVMPtr)->AttachCurrentThread(pojav_environ->dalvikJavaVMPtr, &dalvikEnv, NULL);
+    if (dalvikEnv == NULL) return;
+    jintArray action = (*dalvikEnv)->NewIntArray(dalvikEnv, 0);
+    (*dalvikEnv)->CallStaticBooleanMethod(dalvikEnv, pojav_environ->bridgeClazz, method_notifyLauncher, 0, action);
+    (*dalvikEnv)->DeleteLocalRef(dalvikEnv, action);
+}
+
 // Called by the SDL bindings on cursor changes. There is no cursor image to change
 JNIEXPORT void JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_nativeSetCursorShape(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz, __attribute__((unused)) jint shape) {

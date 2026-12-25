@@ -178,6 +178,17 @@ static void proxy_destroy_window(void *window) {
     real_destroy_window(window);
 }
 
+// SDL needs its Android side set up before it starts. SDL_Init tells the launcher from the
+// bindings, but games such as Cleanroom start it with SDL_InitSubSystem
+static bool (*real_init_subsystem)(uint32_t);
+
+static bool proxy_init_subsystem(uint32_t flags) {
+    void *pojavexec = dlopen("libpojavexec.so", RTLD_NOW);
+    void (*notify)(void) = pojavexec != NULL ? dlsym(pojavexec, "notifySdlStart") : NULL;
+    if (notify != NULL) notify();
+    return real_init_subsystem(flags);
+}
+
 // SDL opens libvulkan itself: give it the same loader as the game when a driver was imported
 static void *driver_loader;
 
@@ -217,6 +228,10 @@ static void *custom_dlsym(void *handle, const char *symbol) {
     BYTEHOOK_POP_STACK();
     if (result != NULL && symbol != NULL) {
         if (strncmp(symbol, "SDL_", 4) == 0) hook_sdl_vulkan();
+        if (strcmp(symbol, "SDL_InitSubSystem") == 0) {
+            real_init_subsystem = result;
+            return (void *) proxy_init_subsystem;
+        }
         if (strcmp(symbol, "SDL_CreateWindow") == 0) {
             real_create_window = result;
             return (void *) proxy_create_window;
