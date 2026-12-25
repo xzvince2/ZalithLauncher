@@ -40,6 +40,13 @@ static bool use_gles(void) {
 // The game reads the version back, so report what it asked for
 static bool proxy_gl_get_attribute(int attr, int *value) {
     bool result = real_gl_get_attribute(attr, value);
+    // Some renderers reject the framebuffer queries (depth size and the like) with GL_INVALID_ENUM,
+    // which Cleanroom treats as fatal: answer with the usual window format instead
+    if (!result && value != NULL && attr >= 0 && attr <= 14) {
+        static const int usual[] = {8, 8, 8, 8, 32, 1, 24, 8, 0, 0, 0, 0, 0, 0, 0};
+        *value = usual[attr];
+        return true;
+    }
     if (result && value != NULL && use_gles()) {
         if (attr == 17 && wanted_major > 0) *value = wanted_major;
         if (attr == 18 && wanted_minor >= 0) *value = wanted_minor;
