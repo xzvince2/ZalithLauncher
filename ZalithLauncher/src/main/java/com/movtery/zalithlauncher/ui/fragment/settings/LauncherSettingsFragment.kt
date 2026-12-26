@@ -99,6 +99,15 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             R.array.launcher_theme_names, R.array.launcher_theme_values
         ).setRequiresReboot()
 
+        ListSettingsWrapper(
+            context,
+            AllSettings.launcherAccent,
+            binding.launcherAccentLayout,
+            binding.launcherAccentTitle,
+            binding.launcherAccentValue,
+            R.array.launcher_accent_names, R.array.launcher_accent_values
+        ).setRequiresReboot()
+
         BaseSettingsWrapper(
             context,
             binding.customBackgroundLayout

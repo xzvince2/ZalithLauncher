@@ -123,7 +123,10 @@ class InfoAdapter(
                     }
                 }
 
-                quickDownload.visibility = if (item.classify == Classify.MOD) View.VISIBLE else View.GONE
+                quickDownload.visibility = when (item.classify) {
+                    Classify.MOD, Classify.RESOURCE_PACK, Classify.SHADER_PACK -> View.VISIBLE
+                    else -> View.GONE
+                }
                 quickDownload.setOnClickListener { QuickInstaller.install(mContext, item) }
 
                 installedTextview.visibility = View.GONE

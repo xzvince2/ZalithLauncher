@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Color theme: LocaleHelper selects these with a made-up mobile network code -->
+<resources>
+    <color name="background_app">#EBE4E0</color>
+    <color name="background_status_bar">#F3EFEC</color>
+    <color name="background_menu_top">#A04C22</color>
+    <color name="background_menu_element">#B55626</color>
+    <color name="menu_overlay">#BEFBFAF9</color>
+    <color name="dialog_background">#F7F4F2</color>
+    <color name="button_background">#E5DBD6</color>
+    <color name="button_background_selected">#D6C5BD</color>
+    <color name="background_item">#CCFDFCFC</color>
+    <color name="background_item_selected">#D8F5DDD1</color>
+    <color name="edit_box_fill">#EBE4E0</color>
+    <color name="edit_box_fill_selected">#E1D6D0</color>
+    <color name="menu_bar">#F5F1EF</color>
+    <color name="menu_bar_text">#F7F4F2</color>
+    <color name="menu_progress">#D2642D</color>
+    <color name="settings_category">#974820</color>
+    <color name="icon_container">#F1CDBC</color>
+</resources>

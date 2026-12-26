@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wallpaper colors on Android 12 and newer -->
+<resources>
+    <color name="background_app">@android:color/system_accent2_100</color>
+    <color name="background_status_bar">@android:color/system_neutral1_50</color>
+    <color name="background_menu_top">@android:color/system_accent1_600</color>
+    <color name="background_menu_element">@android:color/system_accent1_500</color>
+    <color name="button_background">@android:color/system_neutral2_100</color>
+    <color name="button_background_selected">@android:color/system_neutral2_200</color>
+    <color name="dialog_background">@android:color/system_neutral1_50</color>
+    <color name="menu_bar">@android:color/system_accent1_50</color>
+    <color name="menu_bar_text">@android:color/system_accent1_50</color>
+    <color name="menu_progress">@android:color/system_accent1_500</color>
+    <color name="edit_box_fill">@android:color/system_accent2_50</color>
+    <color name="edit_box_fill_selected">@android:color/system_accent2_100</color>
+    <color name="settings_category">@android:color/system_accent1_600</color>
+    <color name="icon_container">@android:color/system_accent2_100</color>
+</resources>

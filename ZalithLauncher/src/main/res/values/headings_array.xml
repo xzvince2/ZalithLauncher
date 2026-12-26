@@ -21,6 +21,25 @@
         <item>auto</item>
     </string-array>
 
+    <string-array name="launcher_accent_names">
+        <item>@string/setting_launcher_accent_default</item>
+        <item>@string/setting_launcher_accent_dynamic</item>
+        <item>@string/setting_launcher_accent_velvet</item>
+        <item>@string/setting_launcher_accent_amethyst</item>
+        <item>@string/setting_launcher_accent_ocean</item>
+        <item>@string/setting_launcher_accent_forest</item>
+        <item>@string/setting_launcher_accent_sunset</item>
+    </string-array>
+    <string-array name="launcher_accent_values">
+        <item>default</item>
+        <item>dynamic</item>
+        <item>velvet</item>
+        <item>amethyst</item>
+        <item>ocean</item>
+        <item>forest</item>
+        <item>sunset</item>
+    </string-array>
+
     <string-array name="launcher_theme_names">
         <item>@string/setting_launcher_theme_system</item>
         <item>@string/setting_launcher_theme_light</item>

@@ -180,6 +180,8 @@ class AllSettings {
         @JvmStatic
         val launcherTheme = StringSettingUnit("launcherTheme", "system")
 
+        val launcherAccent = StringSettingUnit("launcherAccent", "default")
+
         @JvmStatic
         val animation = BooleanSettingUnit("animation", true)
 

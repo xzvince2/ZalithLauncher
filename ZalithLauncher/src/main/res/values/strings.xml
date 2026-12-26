@@ -511,6 +511,14 @@
     <string name="setting_set_game_language_system">Follow System Language</string>
     <string name="setting_set_game_language_overridden_title">Override Game Language</string>
     <string name="setting_set_game_language_overridden_desc">Ignore the language set in the game and force it to be the language set in the launcher</string>
+    <string name="setting_launcher_accent">Color Theme</string>
+    <string name="setting_launcher_accent_default">Teal (default)</string>
+    <string name="setting_launcher_accent_dynamic">Wallpaper colors (Android 12+)</string>
+    <string name="setting_launcher_accent_velvet">Velvet</string>
+    <string name="setting_launcher_accent_amethyst">Amethyst</string>
+    <string name="setting_launcher_accent_ocean">Ocean</string>
+    <string name="setting_launcher_accent_forest">Forest</string>
+    <string name="setting_launcher_accent_sunset">Sunset</string>
     <string name="setting_launcher_theme">Launcher Theme</string>
     <string name="setting_launcher_theme_system">Follow System Theme</string>
     <string name="setting_launcher_theme_light">Light Mode</string>

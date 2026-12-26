@@ -6,6 +6,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.feature.download.enums.VersionType
 import com.movtery.zalithlauncher.feature.download.item.InfoItem
 import com.movtery.zalithlauncher.feature.download.item.ModVersionItem
+import com.movtery.zalithlauncher.feature.download.item.VersionItem
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.feature.version.VersionsManager
 import com.movtery.zalithlauncher.task.Task
@@ -14,7 +15,7 @@ import com.movtery.zalithlauncher.ui.dialog.ModDependenciesDialog
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper
 
 /**
- * Downloads the newest version of a mod that fits the current instance, straight from the search list
+ * Downloads the newest version of a mod or pack that fits the current instance, straight from the search list
  */
 object QuickInstaller {
     private val searching = hashSetOf<String>()
@@ -36,13 +37,14 @@ object QuickInstaller {
 
         Task.runTask {
             helper.getVersions(item, false)
-                ?.filterIsInstance<ModVersionItem>()
                 ?.filter { version ->
+                    //Only mods depend on the mod loader, packs just need the Minecraft version
                     mcVersion != null && mcVersion in version.mcVersions &&
-                            (version.modloaders.isEmpty() || version.modloaders.any { it.loaderName.lowercase() in loaders })
+                            (version !is ModVersionItem || version.modloaders.isEmpty() ||
+                                    version.modloaders.any { it.loaderName.lowercase() in loaders })
                 }
                 ?.sortedWith(
-                    compareByDescending<ModVersionItem> { it.versionType == VersionType.RELEASE }
+                    compareByDescending<VersionItem> { it.versionType == VersionType.RELEASE }
                         .thenByDescending { it.uploadDate }
                 )
                 ?.firstOrNull()
@@ -56,9 +58,10 @@ object QuickInstaller {
                 val start = {
                     helper.install(context, item, version) { key -> ProgressKeeper.containsProgress(key) }
                 }
-                if (version.dependencies.isEmpty()) start()
-                else ModDependenciesDialog(context, item, version.dependencies) { selected ->
-                    DependencyInstaller.install(context, helper, version, selected)
+                val dependencies = (version as? ModVersionItem)?.dependencies.orEmpty()
+                if (dependencies.isEmpty()) start()
+                else ModDependenciesDialog(context, item, dependencies) { selected ->
+                    DependencyInstaller.install(context, helper, version as ModVersionItem, selected)
                     start()
                 }.show()
             }

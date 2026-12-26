@@ -17,13 +17,17 @@ class LocaleHelper(context: Context) : ContextWrapper(context) {
             Settings.refreshSettings()
 
             LauncherPreferences.loadPreferences()
-            if (AllSettings.launcherTheme.getValue() != "amoled") return LocaleHelper(context)
+            val amoled = AllSettings.launcherTheme.getValue() == "amoled"
+            //The order matches the values-mnc99x folders
+            val accent = listOf("dynamic", "velvet", "amethyst", "ocean", "forest", "sunset").indexOf(AllSettings.launcherAccent.getValue())
+            if (!amoled && accent < 0) return LocaleHelper(context)
             //Only the overridden fields are set, everything else follows the system
-            val amoled = Configuration().apply {
+            val override = Configuration().apply {
                 fontScale = 0f
-                mcc = 999
+                if (amoled) mcc = 999
+                if (accent >= 0) mnc = 990 + accent
             }
-            return LocaleHelper(context.createConfigurationContext(amoled))
+            return LocaleHelper(context.createConfigurationContext(override))
         }
     }
 }
