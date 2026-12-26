@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.utils;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.movtery.zalithlauncher.ui.dialog.SelectOptionDialog;
 import com.movtery.zalithlauncher.ui.activity.SplashActivity;
 import android.app.ActivityManager;
@@ -330,7 +331,7 @@ public final class ZHTools {
             textView.setText(message);
         }
 
-        return new AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+        return new MaterialAlertDialogBuilder(context)
                 .setView(dialogView)
                 .setCancelable(false)
                 .create();

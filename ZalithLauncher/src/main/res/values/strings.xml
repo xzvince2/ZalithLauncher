@@ -773,4 +773,5 @@
     <string name="perf_hud_power">Power draw</string>
     <string name="perf_hud_battery_temp">Battery temperature</string>
     <string name="perf_hud_fps">FPS</string>
+    <string name="perf_hud_opacity">Performance bar background: %d%%</string>
 </resources>

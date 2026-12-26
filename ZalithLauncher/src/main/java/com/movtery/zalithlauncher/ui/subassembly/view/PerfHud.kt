@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.subassembly.view
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -19,9 +20,11 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.SeekBar
 import android.widget.TextView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.movtery.zalithlauncher.R
@@ -67,15 +70,15 @@ class PerfHud(private val activity: Activity) {
             typeface = Typeface.MONOSPACE
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.parseColor("#99000000"))
+            setBackgroundColor(backgroundFor(AllSettings.perfHudOpacity.getValue()))
             val pad = (6 * resources.displayMetrics.density).toInt()
             setPadding(pad, pad / 3, pad, pad / 3)
-            //Not clickable, so touches go through to the game
             activity.addContentView(this, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                Gravity.TOP or Gravity.START
             ))
+            makeDraggable(this)
             view = this
         }
         text.visibility = View.VISIBLE
@@ -98,6 +101,65 @@ class PerfHud(private val activity: Activity) {
         thread?.quit()
         thread = null
         view?.visibility = View.GONE
+    }
+
+    private fun backgroundFor(opacity: Int) = Color.argb(opacity * 255 / 100, 0, 0, 0)
+
+    fun bindOpacity(seekBar: SeekBar, label: TextView) {
+        seekBar.max = 100
+        seekBar.progress = AllSettings.perfHudOpacity.getValue()
+        label.text = activity.getString(R.string.perf_hud_opacity, seekBar.progress)
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                label.text = activity.getString(R.string.perf_hud_opacity, progress)
+                view?.setBackgroundColor(backgroundFor(progress))
+            }
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {
+                AllSettings.perfHudOpacity.put(bar.progress).save()
+            }
+        })
+    }
+
+    private fun freeWidth(bar: View) = ((bar.parent as View).width - bar.width).coerceAtLeast(0).toFloat()
+
+    private fun freeHeight(bar: View) = ((bar.parent as View).height - bar.height).coerceAtLeast(0).toFloat()
+
+    private fun place(bar: View) {
+        bar.x = AllSettings.perfHudX.getValue().coerceIn(0f, 1f) * freeWidth(bar)
+        bar.y = AllSettings.perfHudY.getValue().coerceIn(0f, 1f) * freeHeight(bar)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun makeDraggable(bar: View) {
+        var dragging = false
+        var offsetX = 0f
+        var offsetY = 0f
+        //The text changes width as the values change
+        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (!dragging) place(bar) }
+        bar.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    bar.animate().cancel()
+                    dragging = true
+                    offsetX = bar.x - event.rawX
+                    offsetY = bar.y - event.rawY
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    bar.x = event.rawX + offsetX
+                    bar.y = event.rawY + offsetY
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    //Snap back inside if it was dragged past an edge
+                    val x = bar.x.coerceIn(0f, freeWidth(bar))
+                    val y = bar.y.coerceIn(0f, freeHeight(bar))
+                    AllSettings.perfHudX.put(if (freeWidth(bar) > 0) x / freeWidth(bar) else 0f).save()
+                    AllSettings.perfHudY.put(if (freeHeight(bar) > 0) y / freeHeight(bar) else 0f).save()
+                    bar.animate().x(x).y(y).setDuration(200).withEndAction { dragging = false }.start()
+                }
+            }
+            true
+        }
     }
 
     fun chooseItems() {

@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.fragment.settings.wrapper
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
@@ -42,7 +43,7 @@ class ListSettingsWrapper(
 
     private fun createAListDialog() {
         val index = entryValues.indexOf(unit.getValue())
-        AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+        MaterialAlertDialogBuilder(context)
             .setTitle(titleView.text)
             .setSingleChoiceItems(entries, index) { dialog, which ->
                 if (which != index) {

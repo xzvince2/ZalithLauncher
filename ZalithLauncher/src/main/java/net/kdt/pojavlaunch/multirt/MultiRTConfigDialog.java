@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch.multirt;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.widget.Button;
@@ -39,7 +40,7 @@ public class MultiRTConfigDialog {
         RTRecyclerViewAdapter adapter = new RTRecyclerViewAdapter(MultiRTUtils.getRuntimes());
         mDialogView.setAdapter(adapter);
 
-        mDialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
+        mDialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.multirt_config_title)
                 .setView(mDialogView)
                 .setPositiveButton(R.string.multirt_import, (dialog, which) -> installJvmLauncher.launch(null))

@@ -37,28 +37,26 @@
 
     </ScrollView>
 
-    <com.movtery.zalithlauncher.ui.view.AnimButton
+    <com.google.android.material.button.MaterialButton
+        style="@style/Widget.Material3.Button.TextButton"
         android:id="@+id/reset_button"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_4sdp"
         android:layout_marginEnd="@dimen/_2sdp"
         android:text="@string/generic_reset"
         app:layout_constraintEnd_toStartOf="@+id/confirm_button"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/scroll_view" />
 
-    <com.movtery.zalithlauncher.ui.view.AnimButton
+    <com.google.android.material.button.MaterialButton
+        style="@style/Widget.Material3.Button.TextButton"
         android:id="@+id/confirm_button"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/_2sdp"
         android:text="@string/generic_confirm"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/reset_button"
         app:layout_constraintTop_toTopOf="@+id/reset_button"
-        android:textColor="#FFFFFF"
-        app:backgroundTint="@color/background_menu_element"
         android:minHeight="@dimen/_40sdp"/>
 
     <ImageButton

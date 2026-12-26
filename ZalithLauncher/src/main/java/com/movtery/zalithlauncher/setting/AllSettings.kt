@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.setting
 
+import com.movtery.zalithlauncher.setting.unit.FloatSettingUnit
 import com.movtery.zalithlauncher.InfoDistributor
 import com.movtery.zalithlauncher.context.ContextExecutor
 import com.movtery.zalithlauncher.setting.unit.BooleanSettingUnit
@@ -164,6 +165,16 @@ class AllSettings {
         //Names of the PerfHud items the user turned off, comma separated
         @JvmStatic
         val perfHudHidden = StringSettingUnit("perfHudHidden", "")
+
+        @JvmStatic
+        val perfHudOpacity = IntSettingUnit("perfHudOpacity", 60)
+
+        //Position as a fraction of the free space, so it survives a change of width
+        @JvmStatic
+        val perfHudX = FloatSettingUnit("perfHudX", 0.5f)
+
+        @JvmStatic
+        val perfHudY = FloatSettingUnit("perfHudY", 0f)
 
         // Launcher
         @JvmStatic

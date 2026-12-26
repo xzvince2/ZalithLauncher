@@ -3,6 +3,8 @@
     <style name="AppTheme" parent="@style/Theme.Material3Expressive.DayNight.NoActionBar">
         <item name="alertDialogTheme">@style/CustomAlertDialogTheme</item>
         <item name="android:alertDialogTheme">@style/CustomAlertDialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/AppMaterialDialog</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_background</item>
         <item name="colorControlHighlight">@android:color/transparent</item>
         <item name="android:colorControlHighlight">@android:color/transparent</item>
         <item name="colorPrimary">@color/background_menu_element</item>
@@ -29,7 +31,26 @@
         <item name="android:textSize">@dimen/_12ssp</item>
     </style>
 
+    <style name="AppMaterialDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/dialog_background</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_background</item>
+        <item name="colorOnSurface">@color/primary_text</item>
+        <item name="colorPrimary">@color/background_menu_element</item>
+        <item name="colorSecondary">@color/background_menu_element</item>
+        <item name="android:switchStyle">@style/ExpressiveSwitch</item>
+    </style>
+
+    <!-- Activities that only show a dialog -->
+    <style name="DialogActivityTheme" parent="Theme.Material3.DayNight.Dialog">
+        <item name="materialAlertDialogTheme">@style/AppMaterialDialog</item>
+        <item name="colorPrimary">@color/background_menu_element</item>
+    </style>
+
     <style name="CustomDialogStyle" parent="Theme.Material3.DayNight.Dialog">
+        <item name="colorOnSurface">@color/primary_text</item>
+        <item name="colorSurface">@color/dialog_background</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_background</item>
+        <item name="materialAlertDialogTheme">@style/AppMaterialDialog</item>
         <item name="android:switchStyle">@style/ExpressiveSwitch</item>
         <item name="colorControlHighlight">@android:color/transparent</item>
         <item name="android:colorControlHighlight">@android:color/transparent</item>

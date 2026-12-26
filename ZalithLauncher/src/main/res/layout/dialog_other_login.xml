@@ -73,27 +73,25 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/_4sdp"
         android:layout_marginTop="@dimen/_4sdp"
-        android:gravity="center_horizontal"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+            android:gravity="end">
 
-        <com.movtery.zalithlauncher.ui.view.AnimButton
+        <com.google.android.material.button.MaterialButton
+        style="@style/Widget.Material3.Button.TextButton"
             android:id="@+id/cancel_button"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginEnd="@dimen/_2sdp"
             android:text="@android:string/cancel"
             android:minHeight="@dimen/_40sdp"/>
 
-        <com.movtery.zalithlauncher.ui.view.AnimButton
+        <com.google.android.material.button.MaterialButton
+        style="@style/Widget.Material3.Button.TextButton"
             android:id="@+id/login_button"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginStart="@dimen/_2sdp"
             android:text="@string/generic_login"
-            android:textColor="#FFFFFF"
-            app:backgroundTint="@color/background_menu_element"
             android:minHeight="@dimen/_40sdp"/>
 
     </androidx.appcompat.widget.LinearLayoutCompat>

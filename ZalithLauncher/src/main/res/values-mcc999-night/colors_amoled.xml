@@ -9,6 +9,7 @@
     <color name="button_background">#161616</color>
     <color name="button_background_selected">#303030</color>
     <color name="dialog_background">#000000</color>
+    <color name="dialog_outline">#2A2A2A</color>
     <color name="menu_bar">#222222</color>
     <color name="menu_overlay">#E6000000</color>
     <color name="background_item">#E60A0A0A</color>

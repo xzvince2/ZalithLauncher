@@ -601,6 +601,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.perfHud.setOnCheckedChangeListener(this);
             this.binding.perfHudLayout.setOnClickListener(this);
             this.binding.perfHudItems.setOnClickListener(this);
+            mPerfHud.bindOpacity(this.binding.perfHudOpacity, this.binding.perfHudOpacityLabel);
 
             this.binding.resolutionScaler.setOnSeekBarChangeListener(this);
             this.binding.resolutionScalerRemove.setOnClickListener(this);
