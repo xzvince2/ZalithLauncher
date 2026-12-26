@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@style/Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="colorControlHighlight">@android:color/transparent</item>
+        <item name="android:colorControlHighlight">@android:color/transparent</item>
         <item name="colorPrimary">@color/background_menu_element</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">@color/background_item_selected</item>
@@ -26,6 +28,8 @@
     </style>
 
     <style name="CustomDialogStyle" parent="Theme.Material3.DayNight.Dialog">
+        <item name="colorControlHighlight">@android:color/transparent</item>
+        <item name="android:colorControlHighlight">@android:color/transparent</item>
         <item name="colorPrimary">@color/background_menu_element</item>
         <item name="colorSecondary">@color/background_menu_element</item>
         <item name="android:windowBackground">@drawable/dialog_background</item>
@@ -34,6 +38,8 @@
     </style>
 
     <style name="CustomAlertDialogTheme" parent="Theme.Material3.DayNight.Dialog.Alert">
+        <item name="colorControlHighlight">@android:color/transparent</item>
+        <item name="android:colorControlHighlight">@android:color/transparent</item>
         <item name="colorPrimary">@color/background_menu_element</item>
         <item name="colorSecondary">@color/background_menu_element</item>
         <item name="android:windowBackground">@drawable/dialog_background</item>

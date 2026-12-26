@@ -3,6 +3,7 @@ package com.movtery.anim
 import android.animation.Animator
 import android.animation.AnimatorSet
 import android.view.View
+import android.view.animation.PathInterpolator
 import com.movtery.anim.animations.Animations
 import com.movtery.zalithlauncher.setting.AllSettings
 
@@ -51,6 +52,7 @@ class AnimPlayer {
         mAnimatorSet.apply {
             duration = mDuration ?: AllSettings.animationSpeed.getValue().toLong()
             startDelay = mDelay ?: 0
+            interpolator = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
 
             removeAllListeners()
             addListener(object : Animator.AnimatorListener {

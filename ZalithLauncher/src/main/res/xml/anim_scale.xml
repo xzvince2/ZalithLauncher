@@ -6,24 +6,24 @@
                 android:interpolator="@android:anim/decelerate_interpolator"
                 android:duration="90"
                 android:propertyName="scaleX"
-                android:valueTo="0.96" />
+                android:valueTo="0.98" />
             <objectAnimator
                 android:interpolator="@android:anim/decelerate_interpolator"
                 android:duration="90"
                 android:propertyName="scaleY"
-                android:valueTo="0.96" />
+                android:valueTo="0.98" />
         </set>
     </item>
     <item android:state_pressed="false">
         <set>
             <objectAnimator
-                android:interpolator="@android:anim/overshoot_interpolator"
-                android:duration="350"
+                android:interpolator="@android:anim/decelerate_interpolator"
+                android:duration="200"
                 android:propertyName="scaleX"
                 android:valueTo="1" />
             <objectAnimator
-                android:interpolator="@android:anim/overshoot_interpolator"
-                android:duration="350"
+                android:interpolator="@android:anim/decelerate_interpolator"
+                android:duration="200"
                 android:propertyName="scaleY"
                 android:valueTo="1" />
         </set>
