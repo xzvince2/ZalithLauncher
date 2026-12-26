@@ -5,6 +5,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.event.sticky.SelectInstallTaskEvent
 import com.movtery.zalithlauncher.feature.log.Logging
+import com.movtery.zalithlauncher.feature.mod.modloader.ForgeBuildVersion
 import com.movtery.zalithlauncher.feature.mod.modloader.ModVersionListAdapter
 import com.movtery.zalithlauncher.feature.mod.modloader.NeoForgeDownloadTask
 import com.movtery.zalithlauncher.feature.mod.modloader.NeoForgeUtils.Companion.downloadNeoForgeVersions
@@ -34,7 +35,7 @@ class DownloadNeoForgeFragment : ModListFragment() {
     }
 
     override fun initRefresh(): Future<*> {
-        return refresh(false)
+        return refresh(true)
     }
 
     override fun refresh(): Future<*> {
@@ -103,6 +104,8 @@ class DownloadNeoForgeFragment : ModListFragment() {
             empty()
             return
         }
+
+        mcNeoForgeVersions.sortByDescending { ForgeBuildVersion.parse(it.removePrefix("1.20.1-")) }
 
         val adapter = ModVersionListAdapter(R.drawable.ic_neoforge, mcNeoForgeVersions)
         adapter.setOnItemClickListener { version: Any? ->

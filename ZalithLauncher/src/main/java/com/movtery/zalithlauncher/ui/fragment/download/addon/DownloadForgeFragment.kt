@@ -10,6 +10,7 @@ import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.subassembly.modlist.ModListFragment
 import com.movtery.zalithlauncher.utils.ZHTools
 import net.kdt.pojavlaunch.Tools
+import com.movtery.zalithlauncher.feature.mod.modloader.ForgeBuildVersion
 import com.movtery.zalithlauncher.feature.mod.modloader.ForgeDownloadTask
 import com.movtery.zalithlauncher.feature.version.install.Addon
 import com.movtery.zalithlauncher.ui.fragment.InstallGameFragment.Companion.BUNDLE_MC_VERSION
@@ -32,7 +33,8 @@ class DownloadForgeFragment : ModListFragment() {
     }
 
     override fun initRefresh(): Future<*> {
-        return refresh(false)
+        //A cached list would hide new releases for up to a day
+        return refresh(true)
     }
 
     override fun refresh(): Future<*> {
@@ -89,6 +91,9 @@ class DownloadForgeFragment : ModListFragment() {
             empty()
             return
         }
+
+        //Forge's metadata isn't in version order, so 47.4.10 could end up below 47.4.5
+        mcForgeVersions.sortByDescending { ForgeBuildVersion.parse(it.substringAfter('-')) }
 
         val adapter = ModVersionListAdapter(R.drawable.ic_anvil, mcForgeVersions)
         adapter.setOnItemClickListener { version: Any ->
