@@ -23,6 +23,7 @@ import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.modloaders.modpacks.api.ApiHandler
 import net.kdt.pojavlaunch.utils.GsonJsonUtils
 import java.io.IOException
+import java.net.URLEncoder
 import java.util.TreeSet
 import java.util.function.Consumer
 
@@ -104,14 +105,6 @@ class CurseForgeCommonUtils {
         }
 
         internal fun getInfoItem(dataObject: JsonObject, classify: Classify): InfoItem? {
-            val allowModDistribution = dataObject.get("allowModDistribution")
-            // Gson automatically casts null to false, which leans to issues
-            // So, only check the distribution flag if it is non-null
-            if (!allowModDistribution.isJsonNull && !allowModDistribution.asBoolean) {
-                Logging.i("CurseForgeCommonUtils", "Skipping project ${dataObject["name"].asString} because curseforge sucks")
-                return null
-            }
-
             return InfoItem(
                 classify,
                 Platform.CURSEFORGE,
@@ -160,7 +153,7 @@ class CurseForgeCommonUtils {
                             VersionTypeUtils.getVersionType(data.get("releaseType").asString),
                             data.get("fileName").asString,
                             getSha1FromData(data),
-                            data.get("downloadUrl").asString
+                            getFileUrl(data)
                         )
                     )
                 } catch (e: Exception) {
@@ -180,6 +173,14 @@ class CurseForgeCommonUtils {
                 authors.add(authorObject.get("name").asString)
             }
             return authors
+        }
+
+        /** downloadUrl is null when the author turned off third party distribution */
+        internal fun getFileUrl(file: JsonObject): String {
+            file.get("downloadUrl")?.takeIf { !it.isJsonNull }?.let { return it.asString }
+            val id = file["id"].asInt
+            val name = URLEncoder.encode(file["fileName"].asString, "UTF-8").replace("+", "%20")
+            return "https://edge.forgecdn.net/files/${id / 1000}/${id % 1000}/$name"
         }
 
         internal fun getSha1FromData(jsonObject: JsonObject): String? {

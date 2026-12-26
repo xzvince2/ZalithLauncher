@@ -170,7 +170,7 @@ class CurseForgeModHelper {
                             mcVersions.toList(),
                             modData.get("releaseType").asString,
                             CurseForgeCommonUtils.getSha1FromData(modData),
-                            modData.get("downloadUrl").asString,
+                            CurseForgeCommonUtils.getFileUrl(modData),
                             modloaders,
                             modData.get("fileName").asString,
                             dependencyInfoList.ifEmpty { null }
