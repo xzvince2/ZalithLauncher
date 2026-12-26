@@ -52,7 +52,7 @@ public final class UpdateLauncher {
                 .writeTimeout(TIME_OUT.getFirst(), TIME_OUT.getSecond())
                 .build()
                 .newCall(
-                        UrlManager.createRequestBuilder(UpdateUtils.getDownloadUrl(launcherVersion)).build()
+                        UrlManager.createRequestBuilder(launcherVersion.getDownloadUrl()).build()
                 );
     }
 
@@ -104,9 +104,9 @@ public final class UpdateLauncher {
                                 lastTime[0] = currentTime;
 
                                 String formattedDownloaded = formatFileSize(size);
-                                String totalSize = formatFileSize(UpdateUtils.getFileSize(launcherVersion.getFileSize()));
+                                String totalSize = formatFileSize(launcherVersion.getFileSize());
                                 handleDialog(dialog -> {
-                                    dialog.updateProgress(size, UpdateUtils.getFileSize(launcherVersion.getFileSize()));
+                                    dialog.updateProgress(size, launcherVersion.getFileSize());
                                     dialog.updateRate(rate > 0 ? rate : 0L);
                                     dialog.updateText(String.format(context.getString(R.string.update_downloading), formattedDownloaded, totalSize));
                                 });

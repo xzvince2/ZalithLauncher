@@ -1,6 +1,6 @@
 name: Fork release
 
-# Runs when a tag such as v1.4.2-alpha is pushed. Signing and API keys come from repository secrets
+# Runs when a tag such as v1.4.1.5 (or v1.4.1.6-alpha for a pre-release) is pushed. The tag sets the version. Signing and API keys come from repository secrets
 on:
   push:
     tags: [ "v*" ]
@@ -39,12 +39,21 @@ jobs:
 
       - name: Build release APK
         env:
-          ZL_BUILD_TYPE: ${{ contains(github.ref_name, 'alpha') && 'PRE_RELEASE' || 'RELEASE' }}
+          ZL_BUILD_TYPE: ${{ contains(github.ref_name, '-') && 'PRE_RELEASE' || 'RELEASE' }}
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
           MOVTERY_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew ZalithLauncher:assembleRelease -Darch=${{ matrix.arch }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${VERSION%%-*}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must look like v1.4.1.5"; exit 1
+          fi
+          IFS=. read -r A B C D <<< "$VERSION"
+          CODE=$((10#$A * 1000000 + 10#$B * 10000 + 10#$C * 100 + 10#$D))
+          ./gradlew ZalithLauncher:assembleRelease -Darch=${{ matrix.arch }} \
+            -Plauncher_version_name="$VERSION" -Plauncher_version_code="$CODE"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -56,5 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Publishing a release creates it first; a tag pushed on its own has none yet
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --title "$GITHUB_REF_NAME" --notes "" || gh release view "$GITHUB_REF_NAME"
+          PRE=""
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then PRE="--prerelease"; fi
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag $PRE --title "$GITHUB_REF_NAME" --generate-notes || gh release view "$GITHUB_REF_NAME"
           gh release upload "$GITHUB_REF_NAME" ZalithLauncher/build/outputs/apk/release/*.apk --clobber

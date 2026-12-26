@@ -1,43 +1,41 @@
 <div align="center">
-    <img width="256" src="ZalithLauncher/src/main/res/drawable/app_name_title.png"></img>
+    <img width="256" src="ZalithLauncher/src/main/res/drawable/app_name_title.png">
+
+# ZalithReborn
+
+[![Latest release](https://img.shields.io/github/v/release/xzvince2/ZalithReborn)](https://github.com/xzvince2/ZalithReborn/releases/latest)
+![Downloads](https://img.shields.io/github/downloads/xzvince2/ZalithReborn/total)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+
 </div>
 
-<div align="center">
+A Minecraft: Java Edition launcher for Android. ZalithReborn is a community fork that continues the archived [Zalith Launcher](https://github.com/ZalithLauncher/ZalithLauncher), which is based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher).
 
-[![Android CI](https://github.com/ZalithLauncher/ZalithLauncher/actions/workflows/android.yml/badge.svg)](https://github.com/ZalithLauncher/ZalithLauncher/actions/workflows/android.yml)
-![Downloads](https://img.shields.io/github/downloads/ZalithLauncher/ZalithLauncher/total)
-[![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors)](https://afdian.com/a/MovTery)
+**[Download the latest release](https://github.com/xzvince2/ZalithReborn/releases/latest)** (Android 8.0+). Use the `arm64-v8a` APK on most phones.
 
-</div>
+## What's new in Reborn
 
-- <a href="/README_ZH_CN.md">简体中文</a>丨<a href="/README-ZH_TW.md">繁體中文</a>
-- Zalith Launcher is a Minecraft launcher based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) that runs [Minecraft: Java Edition](https://www.minecraft.net/) on Android devices.
-- Zalith Launcher aims to enhance user experience by redesigning the app interface, adding more practical features, and lowering the barrier to entry, making it easier for more people to enjoy Minecraft.
+- Newer Minecraft versions, including 26.x (SDL3)
+- Material 3 Expressive UI with color themes and AMOLED black
+- Kopper Zink and MobileGL renderers, custom GPU drivers, force OpenGL/Vulkan
+- Cleanroom loader, loader/version changes per instance, modpack export
+- Quick download for mods, resource packs and shaders
+- Built-in screen recorder with audio
+- Custom resolution, control opacity, ZalithLauncher 2 control layout import
+- Per-instance memory, log upload to mclo.gs
+- In-app updates
 
-> [!WARNING]
-> Attention! This project is only a **community remake**, just like PojavLauncher is developed based on [Boardwalk](https://github.com/zhuowei/Boardwalk).  
-> We are planning to build the official website [zalithlauncher.cn](https://zalithlauncher.cn). Please note, our website domain ends with `.cn`, not `.com`! **That is not our site!** We do not participate in, accept, or trust that site! Please be careful to distinguish it and protect your personal privacy!
+## Screenshots
 
-<h2 align="center">New Features</h2>
+| Light | Dark |
+|---|---|
+| ![Light](.github/images/home_light.jpg) | ![Dark](.github/images/home_dark.jpg) |
+| **AMOLED** | **In game** |
+| ![AMOLED](.github/images/home_amoled.jpg) | ![In game](.github/images/game.jpg) |
 
-- [x] Refactored app layout for improved aesthetics and usability.
-- [x] Built-in simple file manager to eliminate worries about Android permission restrictions!
-- [x] Better version management, customizable game directory location, allowing settings in external storage directories.
-- [x] Add more renderers, with support for renderer plugins!
-- [x] Download Mods, ModPacks, resource packs, saves, and shader packs directly within the launcher!
-- [x] Customizable virtual mouse icon and launcher background image.
-- [x] Light and dark themes available.
-- [x] And more features!
+## License
 
-<h2 align="center">Screenshots</h2>
-
-![Screenshot1](/.github/images/Screenshot_Launcher_Light_EN_US.jpg)
-![Screenshot2](/.github/images/Screenshot_Launcher_Dark_EN_US.jpg)
-![Screenshot3](/.github/images/Screenshot_Game_EN_US.jpg)
-
-<h2 align="center">License</h2>
-
-- Zalith Launcher is open source under the GPL v3 license.
+Open source under the [GPL v3 license](LICENSE). Not affiliated with Mojang or Microsoft.
 
 <h2 align="center">Special Thanks</h2>
 
