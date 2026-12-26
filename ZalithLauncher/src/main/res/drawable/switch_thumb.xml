@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="120" android:exitFadeDuration="120">
+    <item android:state_pressed="true" android:state_checked="true" android:drawable="@drawable/switch_thumb_pressed_on" />
+    <item android:state_pressed="true" android:drawable="@drawable/switch_thumb_pressed_off" />
+    <item android:state_checked="true" android:drawable="@drawable/switch_thumb_on" />
+    <item android:drawable="@drawable/switch_thumb_off" />
+</selector>

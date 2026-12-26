@@ -40,4 +40,5 @@
 
     <color name="primary_text">#0E0E0E</color>
     <color name="icon_container">#C4E7EC</color>
+    <color name="switch_outline">#74777A</color>
 </resources>

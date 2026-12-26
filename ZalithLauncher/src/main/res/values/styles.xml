@@ -11,6 +11,9 @@
         <item name="colorOnSurface">@color/primary_text</item>
         <item name="colorSurfaceContainerHighest">@color/button_background</item>
         <item name="android:colorBackground">@color/background_app</item>
+        <item name="android:switchStyle">@style/ExpressiveSwitch</item>
+        <item name="seekBarStyle">@style/ExpressiveSlider</item>
+        <item name="android:seekBarStyle">@style/ExpressiveSlider</item>
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowFullscreen">true</item>
@@ -36,6 +39,27 @@
         <item name="android:windowBackground">@drawable/dialog_background</item>
         <item name="android:scrollbarThumbHorizontal">@color/background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/background_menu_element</item>
+    </style>
+
+    <style name="ExpressiveSwitch" parent="android:Widget.Material.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:track">@drawable/switch_track</item>
+        <item name="android:thumbTint">@null</item>
+        <item name="android:trackTint">@null</item>
+        <item name="android:switchMinWidth">52dp</item>
+        <item name="android:showText">false</item>
+    </style>
+
+    <style name="ExpressiveSlider" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressDrawable">@drawable/slider_track</item>
+        <item name="android:thumb">@drawable/slider_thumb</item>
+        <item name="android:thumbTint">@null</item>
+        <item name="android:progressTint">@null</item>
+        <item name="android:progressBackgroundTint">@null</item>
+        <item name="android:splitTrack">true</item>
+        <item name="android:thumbOffset">7dp</item>
+        <item name="android:minHeight">32dp</item>
+        <item name="android:maxHeight">32dp</item>
     </style>
 
     <style name="RoundedCornersImageView">

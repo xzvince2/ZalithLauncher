@@ -37,4 +37,5 @@
 
     <color name="primary_text">#FFFFFF</color>
     <color name="icon_container">#1E4A53</color>
+    <color name="switch_outline">#9A9DA0</color>
 </resources>
