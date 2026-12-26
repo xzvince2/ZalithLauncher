@@ -12,14 +12,11 @@
         android:orientation="vertical"
         android:paddingVertical="@dimen/_12sdp">
 
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <com.movtery.zalithlauncher.ui.layout.SegmentedLayout
             android:id="@+id/version_category"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/background_card"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_2sdp"
-            android:paddingVertical="@dimen/_12sdp">
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -104,17 +101,14 @@
                     android:paddingHorizontal="@dimen/_8sdp" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
-        </androidx.appcompat.widget.LinearLayoutCompat>
+        </com.movtery.zalithlauncher.ui.layout.SegmentedLayout>
 
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <com.movtery.zalithlauncher.ui.layout.SegmentedLayout
             android:id="@+id/language_category"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_12sdp"
-            android:background="@drawable/background_card"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_2sdp"
-            android:paddingVertical="@dimen/_12sdp">
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -228,17 +222,14 @@
                     android:text="@string/generic_default" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
-        </androidx.appcompat.widget.LinearLayoutCompat>
+        </com.movtery.zalithlauncher.ui.layout.SegmentedLayout>
 
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <com.movtery.zalithlauncher.ui.layout.SegmentedLayout
             android:id="@+id/java_category"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_12sdp"
-            android:background="@drawable/background_card"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_2sdp"
-            android:paddingVertical="@dimen/_12sdp">
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -481,17 +472,14 @@
                     android:layout_centerVertical="true" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
-        </androidx.appcompat.widget.LinearLayoutCompat>
+        </com.movtery.zalithlauncher.ui.layout.SegmentedLayout>
 
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <com.movtery.zalithlauncher.ui.layout.SegmentedLayout
             android:id="@+id/game_menu_category"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_12sdp"
-            android:background="@drawable/background_card"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_2sdp"
-            android:paddingVertical="@dimen/_12sdp">
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -750,7 +738,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal" />
 
-        </androidx.appcompat.widget.LinearLayoutCompat>
+        </com.movtery.zalithlauncher.ui.layout.SegmentedLayout>
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
