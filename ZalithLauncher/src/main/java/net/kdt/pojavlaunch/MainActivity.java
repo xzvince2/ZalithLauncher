@@ -77,6 +77,7 @@ import com.movtery.zalithlauncher.ui.subassembly.hotbar.HotbarUtils;
 import com.movtery.zalithlauncher.ui.subassembly.menu.ControlMenu;
 import com.movtery.zalithlauncher.ui.subassembly.menu.MenuUtils;
 import com.movtery.zalithlauncher.ui.subassembly.view.GameMenuViewWrapper;
+import com.movtery.zalithlauncher.ui.subassembly.view.PerfHud;
 import com.movtery.zalithlauncher.utils.path.PathManager;
 import com.movtery.zalithlauncher.utils.ZHTools;
 import com.movtery.zalithlauncher.utils.anim.AnimUtils;
@@ -110,6 +111,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private static ActivityGameBinding binding = null;
     public static TouchCharInput touchCharInput;
     private GameMenuViewWrapper mGameMenuWrapper;
+    private PerfHud mPerfHud;
     private GyroControl mGyroControl;
     private KeyboardDialog keyboardDialog;
 
@@ -176,6 +178,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         setContentView(binding.getRoot());
 
         mGameMenuWrapper = new GameMenuViewWrapper(this, v -> onClickedMenu(), true);
+        mPerfHud = new PerfHud(this);
         touchCharInput = binding.mainTouchCharInput;
 
         BackgroundManager.setBackgroundImage(this, BackgroundType.IN_GAME, binding.backgroundView, null);
@@ -310,12 +313,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onStart() {
         super.onStart();
+        if (mPerfHud != null) mPerfHud.refresh();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 1);
     }
 
     @Override
     protected void onStop() {
         ScreenRecorder.stop();
+        if (mPerfHud != null) mPerfHud.stop();
         if (mMenuSettingsInitListener != null) mMenuSettingsInitListener.updateRecordText();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, 0);
         super.onStop();
@@ -573,6 +578,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             //初始化Switch的状态
             this.binding.openMemoryInfo.setChecked(AllSettings.getGameMenuShowMemory().getValue());
             this.binding.openFpsInfo.setChecked(AllSettings.getGameMenuShowFPS().getValue());
+            this.binding.perfHud.setChecked(AllSettings.getPerfHud().getValue());
             this.binding.disableGestures.setChecked(AllSettings.getDisableGestures().getValue());
             this.binding.disableDoubleTap.setChecked(AllSettings.getDisableDoubleTap().getValue());
             this.binding.enableGyro.setChecked(AllSettings.getEnableGyro().getValue());
@@ -592,6 +598,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.openMemoryInfoLayout.setOnClickListener(this);
             this.binding.openFpsInfo.setOnCheckedChangeListener(this);
             this.binding.openFpsInfoLayout.setOnClickListener(this);
+            this.binding.perfHud.setOnCheckedChangeListener(this);
+            this.binding.perfHudLayout.setOnClickListener(this);
+            this.binding.perfHudItems.setOnClickListener(this);
 
             this.binding.resolutionScaler.setOnSeekBarChangeListener(this);
             this.binding.resolutionScalerRemove.setOnClickListener(this);
@@ -773,6 +782,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
             else if (v == binding.openMemoryInfoLayout) MenuUtils.toggleSwitchState(binding.openMemoryInfo);
             else if (v == binding.openFpsInfoLayout) MenuUtils.toggleSwitchState(binding.openFpsInfo);
+            else if (v == binding.perfHudLayout) MenuUtils.toggleSwitchState(binding.perfHud);
+            else if (v == binding.perfHudItems) mPerfHud.chooseItems();
             else if (v == binding.customResolution) chooseResolution();
             else if (v == binding.controlOpacityRemove) MenuUtils.adjustSeekbar(binding.controlOpacity, -1);
             else if (v == binding.controlOpacityAdd) MenuUtils.adjustSeekbar(binding.controlOpacity, 1);
@@ -855,6 +866,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             if (v == binding.openMemoryInfo) {
                 AllSettings.getGameMenuShowMemory().put(isChecked).save();
                 mGameMenuWrapper.refreshSettingsState();
+            } else if (v == binding.perfHud) {
+                AllSettings.getPerfHud().put(isChecked).save();
+                mPerfHud.refresh();
             } else if (v == binding.openFpsInfo) {
                 AllSettings.getGameMenuShowFPS().put(isChecked).save();
                 mGameMenuWrapper.refreshSettingsState();

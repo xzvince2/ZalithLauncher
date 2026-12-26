@@ -158,6 +158,13 @@ class AllSettings {
         @JvmStatic
         val gameMenuAlpha = IntSettingUnit("gameMenuAlpha", 100)
 
+        @JvmStatic
+        val perfHud = BooleanSettingUnit("perfHud", false)
+
+        //Names of the PerfHud items the user turned off, comma separated
+        @JvmStatic
+        val perfHudHidden = StringSettingUnit("perfHudHidden", "")
+
         // Launcher
         @JvmStatic
         val checkLibraries = BooleanSettingUnit("checkLibraries", true)

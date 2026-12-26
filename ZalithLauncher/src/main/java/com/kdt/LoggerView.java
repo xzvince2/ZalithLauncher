@@ -2,6 +2,9 @@ package com.kdt;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -110,11 +113,22 @@ public class LoggerView extends ConstraintLayout {
         mLogListener = text -> {
             if (binding.logView.getVisibility() != VISIBLE) return;
             post(() -> {
-                binding.logView.append(text + '\n');
+                appendLine(text);
                 if (binding.scroll.isKeepFocusing())
                     binding.scroll.fullScroll(View.FOCUS_DOWN);
             });
         };
+    }
+
+    /** Errors are shown in red and warnings in amber */
+    private void appendLine(String text) {
+        int color = 0;
+        if (text.contains("ERROR") || text.contains("FATAL") || text.contains("Exception")) color = 0xFFFF8A80;
+        else if (text.contains("WARN")) color = 0xFFFFD180;
+
+        SpannableString line = new SpannableString(text + '\n');
+        if (color != 0) line.setSpan(new ForegroundColorSpan(color), 0, line.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        binding.logView.append(line);
     }
 
     public ViewLoggerBinding getBinding() {

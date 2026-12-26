@@ -762,4 +762,15 @@
     <string name="version_modify_warning">Change this instance? Worlds, mods and settings are kept, but mods made for the old version may not work, and worlds opened in a different version can be damaged. Back up your worlds first.</string>
     <string name="version_modify_rename_first">This folder is named after its Minecraft version and other instances may depend on it. Copy the instance under another name first.</string>
     <string name="cleanroom_installed">%1$s installed. Launch it to download the rest.</string>
+    <string name="perf_hud_title">Performance bar</string>
+    <string name="perf_hud_items">Performance bar items</string>
+    <string name="perf_hud_renderer">Renderer</string>
+    <string name="perf_hud_gpu_name">GPU name</string>
+    <string name="perf_hud_gpu">GPU usage</string>
+    <string name="perf_hud_cpu">CPU usage</string>
+    <string name="perf_hud_cpu_temp">CPU temperature</string>
+    <string name="perf_hud_ram">RAM usage</string>
+    <string name="perf_hud_power">Power draw</string>
+    <string name="perf_hud_battery_temp">Battery temperature</string>
+    <string name="perf_hud_fps">FPS</string>
 </resources>
