@@ -28,6 +28,7 @@
             android:layout_width="@dimen/_4sdp"
             android:layout_height="0dp"
             android:background="@drawable/shadow_gradient_left"
+            android:visibility="invisible"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -36,7 +37,9 @@
             android:id="@+id/classify_tab"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="@color/menu_overlay"
+            android:layout_marginVertical="@dimen/_8sdp"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:background="@drawable/background_card"
             app:layout_constraintEnd_toStartOf="@+id/classify_shadowView"
             app:layout_constraintStart_toStartOf="parent"
             app:tab_draw_indicator="true"
@@ -52,24 +55,25 @@
 
                 <ImageView
                     android:id="@+id/mod_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="@dimen/_36sdp"
+                    android:layout_height="@dimen/_36sdp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
-                    android:background="@android:color/transparent"
+                    android:background="@drawable/shape_cookie"
+                    android:padding="@dimen/_8sdp"
                     android:scaleType="fitCenter"
-                    android:scaleX="0.95"
-                    android:scaleY="0.95"
                     app:srcCompat="@drawable/ic_profile_mods" />
 
                 <TextView
-                    android:layout_width="@dimen/_70sdp"
+                    android:layout_width="@dimen/_92sdp"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_8sdp"
                     android:layout_toEndOf="@+id/mod_image"
                     android:text="@string/download_classify_mod"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
@@ -79,14 +83,13 @@
 
                 <ImageView
                     android:id="@+id/modpack_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="@dimen/_36sdp"
+                    android:layout_height="@dimen/_36sdp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
-                    android:background="@android:color/transparent"
+                    android:background="@drawable/shape_clover"
+                    android:padding="@dimen/_8sdp"
                     android:scaleType="fitCenter"
-                    android:scaleX="0.82"
-                    android:scaleY="0.82"
                     app:srcCompat="@drawable/ic_zip" />
 
                 <TextView
@@ -96,7 +99,9 @@
                     android:layout_marginStart="@dimen/_8sdp"
                     android:layout_toEndOf="@+id/modpack_image"
                     android:text="@string/download_classify_modpack"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
@@ -106,14 +111,13 @@
 
                 <ImageView
                     android:id="@+id/resource_pack_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="@dimen/_36sdp"
+                    android:layout_height="@dimen/_36sdp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
-                    android:background="@android:color/transparent"
+                    android:background="@drawable/shape_squircle"
+                    android:padding="@dimen/_8sdp"
                     android:scaleType="fitCenter"
-                    android:scaleX="0.82"
-                    android:scaleY="0.82"
                     app:srcCompat="@drawable/ic_profile_resource_pack" />
 
                 <TextView
@@ -123,7 +127,9 @@
                     android:layout_marginStart="@dimen/_8sdp"
                     android:layout_toEndOf="@+id/resource_pack_image"
                     android:text="@string/download_classify_resource_pack"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
@@ -133,14 +139,13 @@
 
                 <ImageView
                     android:id="@+id/world_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="@dimen/_36sdp"
+                    android:layout_height="@dimen/_36sdp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
-                    android:background="@android:color/transparent"
+                    android:background="@drawable/shape_flower"
+                    android:padding="@dimen/_8sdp"
                     android:scaleType="fitCenter"
-                    android:scaleX="0.78"
-                    android:scaleY="0.78"
                     app:srcCompat="@drawable/ic_profile_saves" />
 
                 <TextView
@@ -150,7 +155,9 @@
                     android:layout_marginStart="@dimen/_8sdp"
                     android:layout_toEndOf="@+id/world_image"
                     android:text="@string/download_classify_world"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
@@ -160,14 +167,13 @@
 
                 <ImageView
                     android:id="@+id/shader_pack_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="@dimen/_36sdp"
+                    android:layout_height="@dimen/_36sdp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
-                    android:background="@android:color/transparent"
+                    android:background="@drawable/shape_pentagon"
+                    android:padding="@dimen/_8sdp"
                     android:scaleType="fitCenter"
-                    android:scaleX="0.95"
-                    android:scaleY="0.95"
                     app:srcCompat="@drawable/ic_profile_shader_pack" />
 
                 <TextView
@@ -177,7 +183,9 @@
                     android:layout_marginStart="@dimen/_8sdp"
                     android:layout_toEndOf="@+id/shader_pack_image"
                     android:text="@string/download_classify_shader_pack"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
         </com.angcyo.tablayout.DslTabLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>

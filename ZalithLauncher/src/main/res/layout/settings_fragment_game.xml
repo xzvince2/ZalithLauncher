@@ -26,13 +26,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12sdp"
                 android:text="@string/setting_category_version"
-                android:textColor="@color/settings_category" />
+                android:textColor="@color/settings_category"
+                android:textSize="@dimen/_17ssp"
+                android:textStyle="bold" />
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/version_isolation_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -43,7 +45,9 @@
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:layout_toStartOf="@+id/version_isolation"
                     android:text="@string/setting_version_isolation_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/version_isolation_summary"
@@ -67,7 +71,7 @@
                 android:id="@+id/versionCustomInfo_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -77,7 +81,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_alignParentEnd="true"
                     android:text="@string/setting_version_custom_info_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/versionCustomInfo_summary"
@@ -115,13 +121,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12sdp"
                 android:text="@string/setting_category_language"
-                android:textColor="@color/settings_category" />
+                android:textColor="@color/settings_category"
+                android:textSize="@dimen/_17ssp"
+                android:textStyle="bold" />
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/autoSetGameLanguage_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -132,7 +140,9 @@
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:layout_toStartOf="@+id/autoSetGameLanguage"
                     android:text="@string/setting_set_game_language_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/autoSetGameLanguage_summary"
@@ -157,7 +167,7 @@
                 android:id="@+id/gameLanguageOverridden_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -168,7 +178,9 @@
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:layout_toStartOf="@+id/gameLanguageOverridden"
                     android:text="@string/setting_set_game_language_overridden_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gameLanguageOverridden_summary"
@@ -192,7 +204,7 @@
                 android:id="@+id/setGameLanguage_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -202,7 +214,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_alignParentEnd="true"
                     android:text="@string/setting_set_game_language_list"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/setGameLanguage_value"
@@ -231,13 +245,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12sdp"
                 android:text="@string/setting_category_java_tweaks"
-                android:textColor="@color/settings_category" />
+                android:textColor="@color/settings_category"
+                android:textSize="@dimen/_17ssp"
+                android:textStyle="bold" />
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/install_jre_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -247,7 +263,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_alignParentEnd="true"
                     android:text="@string/setting_java_multirt_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/install_jre_summary"
@@ -263,7 +281,7 @@
                 android:id="@+id/selectRuntimeMode_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -273,7 +291,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_alignParentEnd="true"
                     android:text="@string/setting_java_select_runtime_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/selectRuntimeMode_summary"
@@ -298,7 +318,7 @@
                 android:id="@+id/javaArgs_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -308,7 +328,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_alignParentEnd="true"
                     android:text="@string/setting_java_args_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/javaArgs_summary"
@@ -333,7 +355,7 @@
                 android:id="@+id/allocation_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground">
+                android:background="@drawable/ripple_rounded">
 
                 <TextView
                     android:id="@+id/allocation_title"
@@ -344,7 +366,9 @@
                     android:layout_marginHorizontal="@dimen/_12sdp"
                     android:layout_marginTop="@dimen/_12sdp"
                     android:text="@string/setting_java_memory_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/allocation_summary"
@@ -390,7 +414,7 @@
                 android:id="@+id/allocation_lock_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -400,7 +424,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_toStartOf="@+id/allocation_lock"
                     android:text="@string/setting_memory_lock_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -422,7 +448,7 @@
                 android:id="@+id/java_sandbox_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -433,7 +459,9 @@
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:layout_toStartOf="@+id/java_sandbox"
                     android:text="@string/setting_java_sandbox_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/java_sandbox_summary"
@@ -470,13 +498,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12sdp"
                 android:text="@string/setting_category_game_menu"
-                android:textColor="@color/settings_category" />
+                android:textColor="@color/settings_category"
+                android:textSize="@dimen/_17ssp"
+                android:textStyle="bold" />
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/gameMenuShowMemory_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -487,7 +517,9 @@
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:layout_toStartOf="@+id/gameMenuShowMemory"
                     android:text="@string/setting_game_menu_show_memory_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gameMenuShowMemory_summary"
@@ -511,7 +543,7 @@
                 android:id="@+id/gameMenuShowFPS_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -522,7 +554,9 @@
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:layout_toStartOf="@+id/gameMenuShowFPS"
                     android:text="@string/setting_game_menu_show_fps_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gameMenuShowFPS_summary"
@@ -546,7 +580,7 @@
                 android:id="@+id/gameMenuMemoryText_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -556,7 +590,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_alignParentEnd="true"
                     android:text="@string/setting_game_menu_memory_text_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gameMenuMemoryText_summary"
@@ -581,7 +617,7 @@
                 android:id="@+id/gameMenuLocation_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
+                android:background="@drawable/ripple_rounded"
                 android:padding="@dimen/_12sdp">
 
                 <TextView
@@ -591,7 +627,9 @@
                     android:layout_alignParentStart="true"
                     android:layout_alignParentEnd="true"
                     android:text="@string/setting_game_menu_location_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gameMenuLocation_value"
@@ -607,7 +645,7 @@
                 android:id="@+id/gameMenuInfoRefreshRate_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground">
+                android:background="@drawable/ripple_rounded">
 
                 <TextView
                     android:id="@+id/gameMenuInfoRefreshRate_title"
@@ -618,7 +656,9 @@
                     android:layout_marginHorizontal="@dimen/_12sdp"
                     android:layout_marginTop="@dimen/_12sdp"
                     android:text="@string/setting_game_menu_info_refresh_rate_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gameMenuInfoRefreshRate_summary"
@@ -656,7 +696,7 @@
                 android:id="@+id/gameMenuAlpha_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground">
+                android:background="@drawable/ripple_rounded">
 
                 <TextView
                     android:id="@+id/gameMenuAlpha_title"
@@ -667,7 +707,9 @@
                     android:layout_marginHorizontal="@dimen/_12sdp"
                     android:layout_marginTop="@dimen/_12sdp"
                     android:text="@string/setting_game_menu_alpha_title"
-                    android:textColor="@color/black_or_white" />
+                    android:textColor="@color/black_or_white"
+                    android:textSize="@dimen/_13ssp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gameMenuAlpha_summary"
