@@ -36,7 +36,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_8sdp"
-                android:textSize="@dimen/_13sdp"
+                android:textSize="@dimen/_18ssp"
                 android:textStyle="bold"
                 android:gravity="center_horizontal"
                 android:visibility="gone"
@@ -112,7 +112,8 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/_2sdp"
             android:layout_weight="1"
-            android:text="@android:string/cancel" />
+            android:text="@android:string/cancel"
+            android:minHeight="@dimen/_40sdp"/>
 
         <com.movtery.zalithlauncher.ui.view.AnimButton
             android:id="@+id/ignore_button"

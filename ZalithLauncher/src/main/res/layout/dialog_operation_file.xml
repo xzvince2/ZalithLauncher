@@ -36,7 +36,7 @@
             android:singleLine="true"
             android:text="@string/file_tips"
             android:textColor="@color/black_or_white"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_18ssp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

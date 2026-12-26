@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:text="@string/download_install_dependencies"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_18ssp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -66,7 +66,8 @@
             android:layout_marginVertical="@dimen/_8sdp"
             android:layout_marginEnd="@dimen/_2sdp"
             android:layout_weight="1"
-            android:text="@string/generic_close" />
+            android:text="@string/generic_close"
+            android:minHeight="@dimen/_40sdp"/>
 
         <com.movtery.zalithlauncher.ui.view.AnimButton
             android:id="@+id/download_button"
@@ -76,7 +77,10 @@
             android:layout_marginStart="@dimen/_2sdp"
             android:layout_weight="1"
             android:textAllCaps="false"
-            android:text="@string/download_install" />
+            android:text="@string/download_install"
+            android:textColor="#FFFFFF"
+            app:backgroundTint="@color/background_menu_element"
+            android:minHeight="@dimen/_40sdp"/>
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

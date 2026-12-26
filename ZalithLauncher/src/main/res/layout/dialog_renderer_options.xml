@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/setting_renderer_options_title"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_18ssp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -56,7 +56,10 @@
         android:text="@string/generic_confirm"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/reset_button"
-        app:layout_constraintTop_toTopOf="@+id/reset_button" />
+        app:layout_constraintTop_toTopOf="@+id/reset_button"
+        android:textColor="#FFFFFF"
+        app:backgroundTint="@color/background_menu_element"
+        android:minHeight="@dimen/_40sdp"/>
 
     <ImageButton
         android:id="@+id/close_button"

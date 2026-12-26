@@ -16,7 +16,7 @@
         android:layout_gravity="center"
         android:singleLine="true"
         android:text="@string/generic_tip"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_18ssp"
         android:textStyle="bold" />
 
     <ScrollView
@@ -88,7 +88,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="@dimen/_2sdp"
-                    android:text="@android:string/cancel" />
+                    android:text="@android:string/cancel"
+                    android:minHeight="@dimen/_40sdp"/>
 
                 <com.movtery.zalithlauncher.ui.view.AnimButton
                     android:id="@+id/confirm_button"
@@ -96,7 +97,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/_2sdp"
-                    android:text="@string/generic_confirm" />
+                    android:text="@string/generic_confirm"
+                    android:textColor="#FFFFFF"
+                    app:backgroundTint="@color/background_menu_element"
+                    android:minHeight="@dimen/_40sdp"/>
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 

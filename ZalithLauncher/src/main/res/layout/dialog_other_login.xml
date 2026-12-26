@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/parent"
     android:layout_width="match_parent"
@@ -81,7 +82,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="@dimen/_2sdp"
-            android:text="@android:string/cancel" />
+            android:text="@android:string/cancel"
+            android:minHeight="@dimen/_40sdp"/>
 
         <com.movtery.zalithlauncher.ui.view.AnimButton
             android:id="@+id/login_button"
@@ -89,7 +91,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="@dimen/_2sdp"
-            android:text="@string/generic_login" />
+            android:text="@string/generic_login"
+            android:textColor="#FFFFFF"
+            app:backgroundTint="@color/background_menu_element"
+            android:minHeight="@dimen/_40sdp"/>
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

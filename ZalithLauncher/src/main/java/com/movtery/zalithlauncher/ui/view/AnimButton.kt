@@ -3,6 +3,7 @@ package com.movtery.zalithlauncher.ui.view
 import android.animation.AnimatorInflater
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.graphics.drawable.RippleDrawable
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatButton
@@ -18,6 +19,7 @@ open class AnimButton @JvmOverloads constructor(
 ) : AppCompatButton(context, attrs, defStyleAttr) {
     init {
         isAllCaps = false
+        setTypeface(typeface, Typeface.BOLD)
         setRipple()
         stateListAnimator = AnimatorInflater.loadStateListAnimator(context, R.xml.anim_scale)
         translationZ = Tools.dpToPx(4f)

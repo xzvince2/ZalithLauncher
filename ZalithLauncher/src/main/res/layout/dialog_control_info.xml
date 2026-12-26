@@ -23,7 +23,7 @@
             android:layout_marginStart="@dimen/_20sdp"
             android:gravity="center_horizontal"
             android:text="@string/controls_info_more"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_18ssp"
             android:textStyle="bold" />
 
         <ImageButton
@@ -170,7 +170,8 @@
                 android:layout_marginHorizontal="@dimen/_8sdp"
                 android:layout_marginTop="@dimen/_12sdp"
                 android:minWidth="@dimen/_472sdp"
-                android:text="@string/generic_close" />
+                android:text="@string/generic_close"
+                android:minHeight="@dimen/_40sdp"/>
 
         </LinearLayout>
 
