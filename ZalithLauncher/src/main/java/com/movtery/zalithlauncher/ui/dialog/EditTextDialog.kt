@@ -47,9 +47,8 @@ class EditTextDialog private constructor(
                 messageView.visibility = View.VISIBLE
             }
             editText?.let { textEdit.setText(it) }
-            hintText?.let { textEdit.hint = it } ?: run {
-                if (required) textEdit.setHint(R.string.generic_required)
-            }
+            textLayout.hint = hintText
+                ?: if (required) context.getString(R.string.generic_required) else null
 
             checkHeight()
 

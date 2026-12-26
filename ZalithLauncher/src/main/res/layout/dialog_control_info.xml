@@ -23,8 +23,8 @@
             android:layout_marginStart="@dimen/_20sdp"
             android:gravity="center_horizontal"
             android:text="@string/controls_info_more"
-            android:textSize="@dimen/_18ssp"
-            android:textStyle="bold" />
+            android:textSize="@dimen/_17ssp"
+            android:fontFamily="sans-serif-medium" />
 
         <ImageButton
             android:id="@+id/edit_button"

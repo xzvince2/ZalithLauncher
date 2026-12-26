@@ -39,12 +39,11 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
     private fun openExportDialog(version: Version) {
         SelectOptionDialog(
             requireActivity(), R.string.version_manager_export,
-            arrayOf("Modrinth (.mrpack)", "CurseForge (.zip)")
-        ) { position ->
+            arrayOf("Modrinth (.mrpack)", "CurseForge (.zip)"), { position ->
             exportFormat = ModPackExporter.Format.entries[position]
             val extension = if (exportFormat == ModPackExporter.Format.MODRINTH) "mrpack" else "zip"
             exportLauncher.launch("${version.getVersionName()}.$extension")
-        }.show()
+        }).show()
     }
 
     private fun export(uri: Uri) {

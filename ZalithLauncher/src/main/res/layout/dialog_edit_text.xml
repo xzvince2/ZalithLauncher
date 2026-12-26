@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:minWidth="@dimen/dialog_min_width"
     android:orientation="vertical"
-    android:padding="@dimen/_8sdp">
+    android:padding="@dimen/_14sdp">
 
     <TextView
         android:id="@+id/title_view"
@@ -16,8 +16,8 @@
         android:layout_gravity="center"
         android:singleLine="true"
         android:text="@string/generic_tip"
-        android:textSize="@dimen/_18ssp"
-        android:textStyle="bold" />
+        android:textSize="@dimen/_17ssp"
+        android:fontFamily="sans-serif-medium" />
 
     <ScrollView
         android:id="@+id/scroll_view"
@@ -47,20 +47,31 @@
                 android:layout_marginTop="@dimen/_8sdp"
                 android:layout_marginBottom="@dimen/_8sdp">
 
-                <com.movtery.zalithlauncher.ui.view.AnimEditText
-                    android:id="@+id/text_edit"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/text_layout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/_8sdp"
-                    android:autofillHints="name"
-                    android:background="@drawable/background_edit_box"
-                    android:inputType="text"
-                    android:paddingHorizontal="@dimen/_8sdp"
+                    app:boxCornerRadiusBottomEnd="@dimen/_12sdp"
+                    app:boxCornerRadiusBottomStart="@dimen/_12sdp"
+                    app:boxCornerRadiusTopEnd="@dimen/_12sdp"
+                    app:boxCornerRadiusTopStart="@dimen/_12sdp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toStartOf="@id/check_box"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    tools:ignore="LabelFor" />
+                    app:layout_constraintBottom_toBottomOf="parent">
+
+                    <com.movtery.zalithlauncher.ui.view.AnimEditText
+                        android:id="@+id/text_edit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="name"
+                        android:inputType="text"
+                        android:padding="@dimen/_12sdp"
+                        tools:ignore="LabelFor" />
+
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <CheckBox
                     android:id="@+id/check_box"

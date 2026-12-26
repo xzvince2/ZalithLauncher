@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="@dimen/_8sdp">
+    android:padding="@dimen/_14sdp">
 
     <TextView
         android:id="@+id/title_view"
@@ -13,8 +13,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:text="@string/download_install_dependencies"
-        android:textSize="@dimen/_18ssp"
-        android:textStyle="bold"
+        android:textSize="@dimen/_17ssp"
+        android:fontFamily="sans-serif-medium"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>

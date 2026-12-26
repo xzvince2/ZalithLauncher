@@ -36,8 +36,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_8sdp"
-                android:textSize="@dimen/_18ssp"
-                android:textStyle="bold"
+                android:textSize="@dimen/_17ssp"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center_horizontal"
                 android:visibility="gone"
                 tools:text="New Update!" />

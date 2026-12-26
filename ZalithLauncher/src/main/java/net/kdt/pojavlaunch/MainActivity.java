@@ -717,18 +717,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             CharSequence[] items = {
                     getString(R.string.custom_resolution_off),
                     presets[0], presets[1], presets[2], presets[3],
-                    getString(R.string.custom_resolution_enter),
-                    getString(AllSettings.getKeepAspectRatio().getValue()
-                            ? R.string.custom_resolution_stretch : R.string.custom_resolution_keep_aspect)
+                    getString(R.string.custom_resolution_enter)
             };
             new SelectOptionDialog(MainActivity.this, R.string.custom_resolution, items, which -> {
                 if (which == 0) applyResolution("");
                 else if (which <= presets.length) applyResolution(presets[which - 1]);
-                else if (which == presets.length + 1) enterResolution();
-                else {
-                    AllSettings.getKeepAspectRatio().put(!AllSettings.getKeepAspectRatio().getValue()).save();
-                    applyResolution(AllSettings.getCustomResolution().getValue());
-                }
+                else enterResolution();
+            }, R.string.custom_resolution_keep_aspect, AllSettings.getKeepAspectRatio().getValue(), keep -> {
+                AllSettings.getKeepAspectRatio().put(keep).save();
+                applyResolution(AllSettings.getCustomResolution().getValue());
             }).show();
         }
 

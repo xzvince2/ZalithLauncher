@@ -6,7 +6,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:minWidth="@dimen/dialog_min_width"
     android:orientation="vertical"
-    android:padding="@dimen/_8sdp">
+    android:padding="@dimen/_14sdp">
 
     <LinearLayout
         android:id="@+id/title_layout"
@@ -31,8 +31,8 @@
             android:layout_gravity="center_vertical"
             android:singleLine="true"
             android:text="@string/generic_tip"
-            android:textSize="@dimen/_18ssp"
-            android:textStyle="bold" >
+            android:textSize="@dimen/_17ssp"
+            android:fontFamily="sans-serif-medium" >
 
         </TextView>
 

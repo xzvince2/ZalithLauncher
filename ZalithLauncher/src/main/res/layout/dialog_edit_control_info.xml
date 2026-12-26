@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:minWidth="@dimen/dialog_min_width"
     android:orientation="vertical"
-    android:padding="@dimen/_8sdp">
+    android:padding="@dimen/_14sdp">
 
     <TextView
         android:id="@+id/title"
@@ -16,8 +16,8 @@
         android:layout_gravity="center"
         android:singleLine="true"
         android:text="@string/option_edit_controls"
-        android:textSize="@dimen/_18ssp"
-        android:textStyle="bold" />
+        android:textSize="@dimen/_17ssp"
+        android:fontFamily="sans-serif-medium" />
     
     <ScrollView
         android:id="@+id/scroll_view"
@@ -50,7 +50,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/_6sdp"
                     android:autofillHints="name"
-                    android:background="@drawable/background_edit_box"
+                    android:background="@drawable/background_field"
                     android:inputType="text"
                     android:paddingHorizontal="@dimen/_8sdp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -73,7 +73,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_6sdp"
                     android:autofillHints="name"
-                    android:background="@drawable/background_edit_box"
+                    android:background="@drawable/background_field"
                     android:inputType="text"
                     android:paddingHorizontal="@dimen/_8sdp"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -104,7 +104,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/_6sdp"
                     android:autofillHints="name"
-                    android:background="@drawable/background_edit_box"
+                    android:background="@drawable/background_field"
                     android:inputType="text"
                     android:paddingHorizontal="@dimen/_8sdp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -127,7 +127,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_6sdp"
                     android:autofillHints="name"
-                    android:background="@drawable/background_edit_box"
+                    android:background="@drawable/background_field"
                     android:inputType="text"
                     android:paddingHorizontal="@dimen/_8sdp"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -152,7 +152,7 @@
                 android:layout_marginHorizontal="@dimen/_4sdp"
                 android:autofillHints="name"
                 android:singleLine="false"
-                android:background="@drawable/background_edit_box"
+                android:background="@drawable/background_field"
                 android:inputType="text"
                 android:paddingHorizontal="@dimen/_8sdp"
                 tools:ignore="LabelFor" />

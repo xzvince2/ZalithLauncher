@@ -4,15 +4,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:minWidth="@dimen/dialog_min_width"
-    android:padding="@dimen/_8sdp">
+    android:padding="@dimen/_14sdp">
 
     <TextView
         android:id="@+id/title_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/setting_renderer_options_title"
-        android:textSize="@dimen/_18ssp"
-        android:textStyle="bold"
+        android:textSize="@dimen/_17ssp"
+        android:fontFamily="sans-serif-medium"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
