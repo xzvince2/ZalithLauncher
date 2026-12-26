@@ -1,18 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:exitFadeDuration="150">
-    <item android:state_pressed="true">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/background_ripple_effect">
+    <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
-            <corners android:topLeftRadius="@dimen/_18sdp" android:topRightRadius="@dimen/_18sdp"
-                android:bottomLeftRadius="@dimen/_18sdp" android:bottomRightRadius="@dimen/_18sdp" />
-            <solid android:color="@color/background_item_selected" />
-        </shape>
-    </item>
-    <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <corners android:topLeftRadius="@dimen/_18sdp" android:topRightRadius="@dimen/_18sdp"
-                android:bottomLeftRadius="@dimen/_18sdp" android:bottomRightRadius="@dimen/_18sdp" />
-            <solid android:color="@color/background_item_selected" />
+            <corners android:topLeftRadius="@dimen/_4sdp" android:topRightRadius="@dimen/_4sdp"
+                android:bottomLeftRadius="@dimen/_4sdp" android:bottomRightRadius="@dimen/_4sdp" />
+            <solid android:color="@color/background_item" />
         </shape>
     </item>
     <item>
@@ -22,4 +15,4 @@
             <solid android:color="@color/background_item" />
         </shape>
     </item>
-</selector>
+</ripple>
